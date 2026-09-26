@@ -1,10 +1,10 @@
 package com.agentemployee.javaapi;
 
-import com.agentemployee.javaapi.config.RequestIdFilter;
-import com.agentemployee.javaapi.exception.ApiException;
-import com.agentemployee.javaapi.exception.ErrorCode;
-import com.agentemployee.javaapi.exception.GlobalExceptionHandler;
-import com.agentemployee.javaapi.model.ApiResponse;
+import com.agentemployee.javaapi.common.config.RequestIdFilter;
+import com.agentemployee.javaapi.common.exception.ApiException;
+import com.agentemployee.javaapi.common.exception.ErrorCode;
+import com.agentemployee.javaapi.common.exception.GlobalExceptionHandler;
+import com.agentemployee.javaapi.common.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;

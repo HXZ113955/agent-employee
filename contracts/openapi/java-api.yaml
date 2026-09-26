@@ -1,0 +1,472 @@
+openapi: 3.1.0
+info:
+  title: Agent Employee Java API
+  version: 1.0.0
+  description: Public Java API and the authenticated callback endpoint owned by Java.
+servers:
+  - url: http://localhost:8080
+security:
+  - userJwt: []
+paths:
+  /api/v1/auth/login:
+    post:
+      security: []
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/refresh:
+    post:
+      security: []
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Rotated token pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/auth/sms/send:
+    post:
+      security: []
+      operationId: sendSmsCode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsSendRequest'
+      responses:
+        '200':
+          description: Verification code accepted for delivery
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/auth/sms/login:
+    post:
+      security: []
+      operationId: smsLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SmsLoginRequest'
+      responses:
+        '200':
+          description: Login result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      responses:
+        '204':
+          description: Logged out and refresh token revoked
+  /api/v1/tenants/current:
+    get:
+      operationId: currentTenant
+      responses:
+        '200':
+          description: Current tenant
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/kb:
+    get:
+      operationId: listKnowledgeBases
+      parameters:
+        - $ref: '#/components/parameters/PageCursor'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Authorized knowledge bases
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+    post:
+      operationId: createKnowledgeBase
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateKnowledgeBaseRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/documents:
+    post:
+      operationId: uploadDocument
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/DocumentUploadRequest'
+      responses:
+        '202':
+          description: Accepted for processing
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/tasks/{taskId}:
+    get:
+      operationId: getTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+      responses:
+        '200':
+          description: Task state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/tasks/{taskId}/retry:
+    post:
+      operationId: retryTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Retry requested
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/tasks/{taskId}/cancel:
+    post:
+      operationId: cancelTask
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '202':
+          description: Cancellation requested
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/tasks/{taskId}/events:
+    get:
+      operationId: streamTaskEvents
+      parameters:
+        - $ref: '#/components/parameters/TaskId'
+        - name: Last-Event-ID
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 128
+      responses:
+        '200':
+          description: Tenant-scoped task event stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+  /api/v1/chat:
+    post:
+      operationId: chat
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Synchronous response or a stream selected by Accept
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+            text/event-stream:
+              schema:
+                type: string
+  /api/v1/chat/history:
+    get:
+      operationId: listChatHistory
+      parameters:
+        - $ref: '#/components/parameters/PageCursor'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: Current user's authorized chat history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /api/v1/audit/logs:
+    get:
+      operationId: listAuditLogs
+      parameters:
+        - $ref: '#/components/parameters/PageCursor'
+        - $ref: '#/components/parameters/PageSize'
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+      responses:
+        '200':
+          description: Authorized audit records
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+  /internal/rag/task-events:
+    post:
+      security:
+        - serviceJwt: []
+      operationId: receiveRagTaskEvent
+      description: Python reports progress; Java validates the callback JWT and owns the state transition.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskEvent'
+      responses:
+        '204':
+          description: Accepted or already applied idempotently
+        '409':
+          description: Invalid sequence or state transition
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+components:
+  securitySchemes:
+    userJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: User JWT issued by Java. Tenant and user context come from verified claims.
+    serviceJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Short-lived Python-to-Java callback JWT with aud=java-api and scope=task:callback.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+    PageCursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 512
+    PageSize:
+      name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+        pattern: '^[0-9]+$'
+  responses:
+    Unauthorized:
+      description: Invalid or expired authentication
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimited:
+      description: Too many requests
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ApiResponse:
+      type: object
+      required: [request_id, code, message, data]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        message:
+          type: string
+        data: {}
+    ErrorResponse:
+      type: object
+      required: [request_id, code, message]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          enum: [AUTHENTICATION_FAILED, FORBIDDEN, NOT_FOUND, INVALID_ARGUMENT, RATE_LIMITED, UPSTREAM_TIMEOUT, TASK_FAILED, IDEMPOTENCY_CONFLICT, STATE_CONFLICT, EVENTS_EXPIRED]
+        message:
+          type: string
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier:
+          type: string
+          maxLength: 320
+        password:
+          type: string
+          format: password
+    RefreshTokenRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token:
+          type: string
+    SmsSendRequest:
+      type: object
+      required: [phone]
+      properties:
+        phone:
+          type: string
+          pattern: '^(1\d{10}|\+?[1-9]\d{7,14})$'
+    SmsLoginRequest:
+      type: object
+      required: [phone, code]
+      properties:
+        phone:
+          type: string
+          pattern: '^(1\d{10}|\+?[1-9]\d{7,14})$'
+        code:
+          type: string
+          pattern: '^\d{6}$'
+    CreateKnowledgeBaseRequest:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 255
+        description:
+          type: string
+          maxLength: 2000
+        default_visibility:
+          type: string
+          enum: [PRIVATE, DEPARTMENT, TENANT]
+    DocumentUploadRequest:
+      type: object
+      required: [knowledge_base_id, file]
+      properties:
+        knowledge_base_id:
+          type: integer
+          format: int64
+          description: Requested resource only; Java rechecks membership and ACL.
+        title:
+          type: string
+          maxLength: 512
+        file:
+          type: string
+          format: binary
+    ChatRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        knowledge_base_ids:
+          type: array
+          maxItems: 20
+          items:
+            type: integer
+            format: int64
+          description: Requested knowledge bases; Java computes the authorized scope.
+        stream:
+          type: boolean
+          default: false
+    TaskEvent:
+      type: object
+      required: [event_id, sequence, task_id, status, progress, request_id]
+      properties:
+        event_id:
+          type: string
+          format: uuid
+        sequence:
+          type: integer
+          format: int64
+          minimum: 1
+        task_id:
+          type: integer
+          format: int64
+        status:
+          type: string
+          enum: [PENDING, PROCESSING, INDEXING, RETRYING, SUCCESS, FAILED, CANCELLED]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        request_id:
+          type: string
+          format: uuid
+        error_code:
+          type: string
+        error_message:
+          type: string
+          maxLength: 1000
+        index_version:
+          type: string
+          maxLength: 128

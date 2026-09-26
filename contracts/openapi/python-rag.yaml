@@ -1,0 +1,231 @@
+openapi: 3.1.0
+info:
+  title: Agent Employee Python RAG Internal API
+  version: 1.0.0
+  description: Private RAG API. It is callable only by Java/Worker with a service JWT.
+servers:
+  - url: http://python-rag:8000
+security:
+  - serviceJwt: []
+paths:
+  /rag/documents:
+    post:
+      operationId: processDocument
+      description: Process one document version. tenant_id, user_id and authorized KB scope come only from verified JWT claims.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DocumentRequest'
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AckResponse'
+  /rag/retrieve:
+    post:
+      operationId: retrieve
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RetrieveRequest'
+      responses:
+        '200':
+          description: Authorized candidates
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RetrieveResponse'
+  /rag/chat:
+    post:
+      operationId: ragChat
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRequest'
+      responses:
+        '200':
+          description: Answer with citations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatResponse'
+            text/event-stream:
+              schema:
+                type: string
+  /rag/reindex:
+    post:
+      operationId: reindex
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReindexRequest'
+      responses:
+        '202':
+          description: Reindex accepted; progress is reported to Java callback
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AckResponse'
+components:
+  securitySchemes:
+    serviceJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: iss=java-api or worker, aud=python-rag, short-lived, with tenant_id, user_id, kb_ids, department_ids, visibility scope, request_id, jti and scope (rag:* or analysis:run).
+  parameters:
+    RequestId:
+      name: X-Request-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 16
+        maxLength: 128
+  schemas:
+    DocumentRequest:
+      type: object
+      required: [task_id, knowledge_base_id, document_id, document_version, object_access_token]
+      properties:
+        task_id:
+          type: integer
+          format: int64
+        knowledge_base_id:
+          type: integer
+          format: int64
+        document_id:
+          type: integer
+          format: int64
+        document_version:
+          type: integer
+          minimum: 1
+        object_access_token:
+          type: string
+          description: Java-issued short-lived token bound to tenant, KB, document, version and object hash. The object key is read from this token.
+    RetrieveRequest:
+      type: object
+      required: [question]
+      properties:
+        question:
+          type: string
+          minLength: 1
+          maxLength: 20000
+        top_k:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+    ChatRequest:
+      allOf:
+        - $ref: '#/components/schemas/RetrieveRequest'
+        - type: object
+          properties:
+            stream:
+              type: boolean
+              default: false
+    ReindexRequest:
+      type: object
+      required: [knowledge_base_id, operation]
+      properties:
+        knowledge_base_id:
+          type: integer
+          format: int64
+        document_id:
+          type: integer
+          format: int64
+        document_version:
+          type: integer
+          minimum: 1
+        embedding_model_version:
+          type: string
+          maxLength: 128
+        operation:
+          type: string
+          enum: [UPSERT, REINDEX, DELETE]
+    AckResponse:
+      type: object
+      required: [request_id, task_id, accepted]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        task_id:
+          type: integer
+          format: int64
+        accepted:
+          type: boolean
+    RetrieveResponse:
+      type: object
+      required: [request_id, candidates]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+    ChatResponse:
+      type: object
+      required: [request_id, answer, citations]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Citation'
+        refusal_reason:
+          type: string
+    Citation:
+      type: object
+      required: [tenant_id, knowledge_base_id, document_id, chunk_id]
+      properties:
+        tenant_id:
+          type: integer
+          format: int64
+        knowledge_base_id:
+          type: integer
+          format: int64
+        document_id:
+          type: integer
+          format: int64
+        document_version:
+          type: integer
+        chunk_id:
+          type: string
+        page:
+          type: integer
+          minimum: 1
+        score:
+          type: number

@@ -2,7 +2,7 @@
 
 ## 1. 阶段目标
 
-完成一个可被 Java 调用的 FastAPI RAG 服务，支持文档解析、切分、Embedding、Qdrant 入库、混合检索、重排、问答和引用溯源。该阶段重点验证检索质量与权限过滤，不实现完整的用户和租户管理。
+完成一个可被 Java 调用的 FastAPI RAG 服务，支持文档解析、切分、Embedding、Qdrant 入库、混合检索、重排、问答和引用溯源。该阶段重点验证检索质量与权限过滤，不实现完整的用户和租户管理。Python 不拥有 MySQL 业务表；租户、文档版本和任务事实源由 Java 管理。
 
 ## 2. 前置依赖
 
@@ -30,7 +30,8 @@
 ### 3.3 Embedding 与向量入库
 
 - 记录 `embedding_model_version`、向量维度和生成时间。
-- Qdrant payload 至少包含：`tenant_id`、`kb_id`、`doc_id`、`chunk_id`、`visibility`、`department_id`、来源和页码。
+- Qdrant payload 至少包含：`tenant_id`、`kb_id`、`doc_id`、`document_version`、`chunk_id`、`visibility`、`department_id`、`user_id`、来源和页码。
+- Qdrant point ID 必须在集合内全局唯一，建议由 `tenant_id + doc_id + document_version + chunk_no` 生成稳定 UUID；不能只使用文档内的 `chunk_id`。
 - 为租户、知识库、文档和可见范围字段创建 payload index。
 - 设计单集合多租户方案；达到容量阈值后再评估按租户或客户拆分集合。
 - 使用批量写入、超时、重试和幂等 upsert。
@@ -39,7 +40,7 @@
 
 - 向量检索和关键词检索生成候选集。
 - 使用 Reranker 对候选集排序，并记录检索耗时和候选数量。
-- 检索前强制合并服务 JWT 中的 `tenant_id`、`kb_ids` 和可见范围过滤。
+- 检索前强制合并服务 JWT 中的 `tenant_id`、授权 `kb_ids`、`user_id` 和 `department_ids`，执行统一过滤：租户匹配、知识库在授权集合内，并满足 `TENANT`/`DEPARTMENT`/`USER` 的可见性规则。请求体不能扩大这些范围。
 - Prompt 明确区分系统指令、用户问题和文档内容，防止文档内容覆盖系统约束。
 - 没有可靠证据时返回“无法从知识库确认”，不能编造引用。
 - 返回回答、引用文档、页码、chunk_id、检索分数和模型版本。
@@ -50,9 +51,9 @@
 
 用途：处理一个文档版本。
 
-请求核心字段：`task_id`、`tenant_id`（来自 Token）、`kb_id`、`doc_id`、`object_key`、`document_version`、`idempotency_key`。
+请求核心字段：`task_id`、`knowledge_base_id`、`document_id`、`document_version`、`object_access_token`。`tenant_id`、`user_id`、`kb_ids` 和权限范围只来自已验证的服务 JWT；对象 Key 只从 Java 签发的 `object_access_token` 读取，不接受客户端任意路径。
 
-响应：接收结果、当前阶段、预计进度和 `request_id`。处理进度通过 Java 回调报告。
+响应：返回接收结果、`task_id` 和 `request_id`。处理进度通过 `POST /internal/rag/task-events` 回调 Java；回调 JWT 使用 `iss=python-rag`、`aud=java-api`、`scope=task:callback`，事件必须包含 `event_id`、单调递增 `sequence`、任务状态和幂等信息。
 
 ### `POST /rag/retrieve`
 
@@ -64,7 +65,7 @@
 
 ### `POST /rag/reindex`
 
-用途：按文档版本、知识库或 Embedding 版本重建索引。必须支持批次号、进度、暂停和失败重试。
+用途：按文档版本或知识库重建索引。`operation` 为 `UPSERT`、`REINDEX` 或 `DELETE`，必须带幂等键和目标版本；进度通过 Java 回调报告。模型版本变化时使用新的 `index_version`，失败后可重复执行，不能覆盖仍在使用的旧索引。
 
 ## 5. 评测与观测
 
@@ -81,6 +82,7 @@
 - Prompt 模板、模型配置和版本记录。
 - 离线评测集及首轮基线结果。
 - 失败重试、删除和重建索引说明。
+- `contracts/openapi/python-rag.yaml` 中的接口实现和服务 JWT 校验。
 
 ## 7. 验收标准
 
