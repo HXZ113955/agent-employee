@@ -13,6 +13,7 @@ public record AuthTokenResponse(
     public record UserSummary(
             long id,
             String phone,
-            String email) {
+            String email,
+            @JsonProperty("tenant_id") Long tenantId) {
     }
 }

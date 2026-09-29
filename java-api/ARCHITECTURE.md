@@ -79,4 +79,5 @@ controller -> service -> repository/mapper/client
 - 用户 JWT 与服务 JWT 使用同一基础签名组件但通过 `token_type`、`aud`、`scope`、短有效期和 `kid` 区分用途；Java 调 Python 时由业务服务按已授权范围签发服务 Token。
 - 现阶段用户与 Refresh Token 仓储为内存适配器，用于在 MySQL/Redis 未接入时跑通开发与测试；只保存 BCrypt 密码哈希和 Refresh Token SHA-256 哈希。接入基础设施时应替换为 `app_user`、`auth_session` 与 Redis 实现，Controller 和认证用例接口保持不变。
 - 短信发送为本地适配器，不会把验证码写入响应或日志。生产接入短信供应商和 Redis 前，不应把当前内存适配器用于多实例部署。
-- 本阶段按项目要求不执行租户切换或租户授权。JWT 不信任客户端租户字段，后续接入租户模块时必须由 Java 根据用户成员关系计算上下文。
+- 当前切片已由 Java 根据成员关系计算并绑定 `tenant_id`，知识库列表和 ACL 操作在服务层再次检查成员状态与权限；客户端的 `X-Tenant-Id` 只能作为诊断信息，不能改变 Token 租户。
+- 当前成员、知识库和 ACL 使用内存适配器验证业务规则；接入 MySQL/Redis 前不得用于多实例或生产部署。

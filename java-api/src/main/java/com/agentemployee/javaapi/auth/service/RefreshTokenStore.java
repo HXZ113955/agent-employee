@@ -30,7 +30,11 @@ public class RefreshTokenStore {
     }
 
     public synchronized IssuedToken issue(long userId) {
-        return issue(userId, UUID.randomUUID().toString());
+        return issue(userId, null, UUID.randomUUID().toString());
+    }
+
+    public synchronized IssuedToken issue(long userId, Long tenantId) {
+        return issue(userId, tenantId, UUID.randomUUID().toString());
     }
 
     public synchronized IssuedToken rotate(String rawToken) {
@@ -48,7 +52,7 @@ public class RefreshTokenStore {
             throw new InvalidRefreshTokenException();
         }
         sessions.put(hash, current.withStatus(Status.ROTATED));
-        return issue(current.userId(), current.familyId());
+        return issue(current.userId(), current.tenantId(), current.familyId());
     }
 
     public synchronized void revoke(String rawToken) {
@@ -68,13 +72,13 @@ public class RefreshTokenStore {
         return ttlSeconds;
     }
 
-    private IssuedToken issue(long userId, String familyId) {
+    private IssuedToken issue(long userId, Long tenantId, String familyId) {
         byte[] random = new byte[48];
         SecureRandomHolder.INSTANCE.nextBytes(random);
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
         Instant expiresAt = Instant.now().plusSeconds(ttlSeconds);
-        sessions.put(hash(rawToken), new Session(userId, familyId, expiresAt, Status.ACTIVE));
-        return new IssuedToken(rawToken, familyId, userId, expiresAt);
+        sessions.put(hash(rawToken), new Session(userId, tenantId, familyId, expiresAt, Status.ACTIVE));
+        return new IssuedToken(rawToken, familyId, userId, tenantId, expiresAt);
     }
 
     private void revokeFamily(String familyId) {
@@ -97,13 +101,13 @@ public class RefreshTokenStore {
 
     private enum Status { ACTIVE, ROTATED, REVOKED, EXPIRED }
 
-    private record Session(long userId, String familyId, Instant expiresAt, Status status) {
+    private record Session(long userId, Long tenantId, String familyId, Instant expiresAt, Status status) {
         Session withStatus(Status nextStatus) {
-            return new Session(userId, familyId, expiresAt, nextStatus);
+            return new Session(userId, tenantId, familyId, expiresAt, nextStatus);
         }
     }
 
-    public record IssuedToken(String value, String familyId, long userId, Instant expiresAt) {
+    public record IssuedToken(String value, String familyId, long userId, Long tenantId, Instant expiresAt) {
     }
 
     public static class InvalidRefreshTokenException extends RuntimeException {

@@ -121,7 +121,7 @@ class AuthFlowIntegrationTests {
         String token = jwtUtil.generateServiceToken(new JwtUtil.ServiceTokenRequest(
                 "python-rag",
                 "request-123",
-                null,
+                9001L,
                 1001L,
                 List.of(10L, 11L),
                 List.of(),
@@ -136,5 +136,21 @@ class AuthFlowIntegrationTests {
                 .getMessage().contains("audience"));
         assertThrows(JwtException.class,
                 () -> jwtUtil.parseServiceToken(token, "python-rag", "rag:chat"));
+    }
+
+    @Test
+    void serviceTokenCannotBeIssuedWithoutBoundTenantUserOrKnowledgeBases() {
+        assertThrows(IllegalArgumentException.class, () -> jwtUtil.generateServiceToken(
+                new JwtUtil.ServiceTokenRequest(
+                        "python-rag", "request-123", null, 1001L, List.of(10L),
+                        List.of(), Set.of("rag:retrieve"), "jti-123")));
+        assertThrows(IllegalArgumentException.class, () -> jwtUtil.generateServiceToken(
+                new JwtUtil.ServiceTokenRequest(
+                        "python-rag", "request-123", 9001L, null, List.of(10L),
+                        List.of(), Set.of("rag:retrieve"), "jti-124")));
+        assertThrows(IllegalArgumentException.class, () -> jwtUtil.generateServiceToken(
+                new JwtUtil.ServiceTokenRequest(
+                        "python-rag", "request-123", 9001L, 1001L, List.of(),
+                        List.of(), Set.of("rag:retrieve"), "jti-125")));
     }
 }

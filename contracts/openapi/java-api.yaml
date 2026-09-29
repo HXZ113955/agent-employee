@@ -126,6 +126,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
+  /api/v1/kb/{knowledgeBaseId}/acl:
+    get:
+      operationId: listKnowledgeBaseAcl
+      parameters:
+        - $ref: '#/components/parameters/KnowledgeBaseId'
+      responses:
+        '200':
+          description: ACL grants for an authorized knowledge base
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+    post:
+      operationId: grantKnowledgeBaseAcl
+      parameters:
+        - $ref: '#/components/parameters/KnowledgeBaseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GrantKnowledgeBaseAclRequest'
+      responses:
+        '201':
+          description: ACL grant created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
   /api/v1/documents:
     post:
       operationId: uploadDocument
@@ -322,6 +351,14 @@ components:
       schema:
         type: string
         pattern: '^[0-9]+$'
+    KnowledgeBaseId:
+      name: knowledgeBaseId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+        minimum: 1
   responses:
     Unauthorized:
       description: Invalid or expired authentication
@@ -370,6 +407,10 @@ components:
         password:
           type: string
           format: password
+        tenant_id:
+          type: integer
+          format: int64
+          minimum: 1
     RefreshTokenRequest:
       type: object
       required: [refresh_token]
@@ -393,6 +434,10 @@ components:
         code:
           type: string
           pattern: '^\d{6}$'
+        tenant_id:
+          type: integer
+          format: int64
+          minimum: 1
     CreateKnowledgeBaseRequest:
       type: object
       required: [name]
@@ -406,6 +451,21 @@ components:
         default_visibility:
           type: string
           enum: [PRIVATE, DEPARTMENT, TENANT]
+    GrantKnowledgeBaseAclRequest:
+      type: object
+      required: [scope_type]
+      properties:
+        scope_type:
+          type: string
+          enum: [TENANT, DEPARTMENT, USER]
+        principal_user_id:
+          type: integer
+          format: int64
+          minimum: 1
+        principal_department_id:
+          type: integer
+          format: int64
+          minimum: 1
     DocumentUploadRequest:
       type: object
       required: [knowledge_base_id, file]

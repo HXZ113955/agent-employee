@@ -36,9 +36,19 @@ Set `SPRING_PROFILES_ACTIVE=mysql` and the `DB_*` variables documented in the re
 | `POST` | `/api/v1/auth/refresh` | Public | Rotate the refresh token and issue a new token pair |
 | `POST` | `/api/v1/auth/logout` | Bearer JWT | Revoke the authenticated user's refresh sessions |
 
-Access tokens use `Authorization: Bearer <token>`. User JWTs validate signature, issuer, audience, algorithm, key ID, expiry, not-before time, token ID, and token type. Java-to-Python service JWTs additionally bind request ID and scopes; tenant and knowledge-base claims remain optional until those modules are implemented.
+Access tokens use `Authorization: Bearer <token>`. User JWTs validate signature, issuer, audience, algorithm, key ID, expiry, not-before time, token ID, token type, and the active `tenant_id`. Login accepts an optional `tenant_id`; Java verifies membership before binding it to the token. Java-to-Python service JWTs additionally bind request ID, tenant, user, knowledge-base scope, and scopes.
 
-The current user, SMS code, and refresh-session stores are in-memory development adapters. Passwords are BCrypt hashes and only SHA-256 refresh-token hashes are retained. Replace these adapters with the existing `app_user`/`auth_session` MySQL schema and Redis before multi-instance or production deployment.
+The current user, SMS code, refresh-session, tenant membership, and knowledge-base stores are in-memory development adapters. Passwords are BCrypt hashes and only SHA-256 refresh-token hashes are retained. Replace these adapters with the existing `app_user`/`auth_session`/`tenant_user`/`knowledge_base`/`knowledge_base_acl` MySQL schema and Redis before multi-instance or production deployment.
+
+Tenant and knowledge-base endpoints:
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/tenants/current` | Return the tenant bound to the verified access token |
+| `GET` | `/api/v1/kb` | List knowledge bases visible to the current member and ACL |
+| `POST` | `/api/v1/kb` | Create a knowledge base with `kb:manage` permission |
+| `GET` | `/api/v1/kb/{knowledgeBaseId}/acl` | List ACL grants in the current tenant |
+| `POST` | `/api/v1/kb/{knowledgeBaseId}/acl` | Grant tenant, department, or user visibility |
 
 ## Verification
 

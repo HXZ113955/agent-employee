@@ -35,7 +35,8 @@ public class AuthController {
             @Valid @RequestBody AuthRequests.PasswordLoginRequest request,
             HttpServletRequest httpRequest) {
         return ApiResponse.success(requestId(httpRequest),
-                authenticationService.loginWithPassword(request.identifier(), request.password()));
+                authenticationService.loginWithPassword(
+                        request.identifier(), request.password(), request.tenantId()));
     }
 
     @PostMapping("/sms/send")
@@ -51,7 +52,7 @@ public class AuthController {
             @Valid @RequestBody AuthRequests.SmsLoginRequest request,
             HttpServletRequest httpRequest) {
         return ApiResponse.success(requestId(httpRequest),
-                authenticationService.loginWithSms(request.phone(), request.code()));
+                authenticationService.loginWithSms(request.phone(), request.code(), request.tenantId()));
     }
 
     @PostMapping("/refresh")

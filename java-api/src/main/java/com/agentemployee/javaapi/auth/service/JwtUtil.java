@@ -59,6 +59,11 @@ public class JwtUtil {
     }
 
     public String generateAccessToken(AuthUser user) {
+        return generateAccessToken(user, null);
+    }
+
+    /** Creates a user token bound to the tenant selected by Java membership resolution. */
+    public String generateAccessToken(AuthUser user, Long tenantId) {
         Instant now = Instant.now();
         Instant expiry = now.plusSeconds(properties.getAccessTokenTtlSeconds());
         var builder = Jwts.builder()
@@ -72,6 +77,9 @@ public class JwtUtil {
                 .id(UUID.randomUUID().toString())
                 .claim("token_type", "user")
                 .claim("user_id", user.id());
+        if (tenantId != null) {
+            builder.claim("tenant_id", tenantId);
+        }
         if (user.phone() != null) {
             builder.claim("phone", user.phone());
         }
@@ -87,8 +95,14 @@ public class JwtUtil {
     /** Creates a short-lived, audience-bound service token. */
     public String generateServiceToken(ServiceTokenRequest request) {
         if (request == null || isBlank(request.audience()) || isBlank(request.requestId())
-                || request.scope() == null || request.scope().isEmpty()) {
-            throw new IllegalArgumentException("service token requires audience, request id, and scope");
+                || request.tenantId() == null || request.tenantId() <= 0
+                || request.userId() == null || request.userId() <= 0
+                || request.kbIds() == null || request.kbIds().isEmpty()
+                || request.kbIds().stream().anyMatch(id -> id == null || id <= 0)
+                || request.scope() == null || request.scope().isEmpty()
+                || isBlank(request.jti())) {
+            throw new IllegalArgumentException(
+                    "service token requires audience, request id, tenant, user, knowledge bases, scope and jti");
         }
         Instant now = Instant.now();
         Instant expiry = now.plusSeconds(properties.getServiceTokenTtlSeconds());
@@ -100,7 +114,7 @@ public class JwtUtil {
                 .issuedAt(Date.from(now))
                 .notBefore(Date.from(now.minusSeconds(1)))
                 .expiration(Date.from(expiry))
-                .id(request.jti() == null ? UUID.randomUUID().toString() : request.jti())
+                .id(request.jti())
                 .claim("token_type", "service")
                 .claim("request_id", request.requestId())
                 .claim("scope", request.scope());
@@ -129,7 +143,8 @@ public class JwtUtil {
             userId = Long.valueOf(claims.getSubject());
         }
         return new JwtPrincipal(userId, claims.get("phone", String.class),
-                claims.get("email", String.class), readStringSet(claims.get("scope")));
+                claims.get("email", String.class), readLongClaim(claims, "tenant_id"),
+                readStringSet(claims.get("scope")));
     }
 
     public Claims parseServiceToken(String token, String audience, String requiredScope) {
@@ -137,7 +152,13 @@ public class JwtUtil {
         if (!"service".equals(claims.get("token_type", String.class))) {
             throw new JwtException("not a service token");
         }
-        if (isBlank(claims.getId()) || isBlank(claims.get("request_id", String.class))) {
+        String requestId = claims.get("request_id", String.class);
+        String subject = claims.getSubject();
+        Long tenantId = readLongClaim(claims, "tenant_id");
+        Long userId = readLongClaim(claims, "user_id");
+        if (isBlank(claims.getId()) || isBlank(requestId) || !requestId.equals(subject)
+                || tenantId == null || tenantId <= 0 || userId == null || userId <= 0
+                || readLongList(claims.get("kb_ids")).isEmpty()) {
             throw new JwtException("required service token claims are missing");
         }
         if (requiredScope != null && !readStringSet(claims.get("scope")).contains(requiredScope)) {
@@ -184,6 +205,47 @@ public class JwtUtil {
 
     private boolean isBlank(String value) {
         return value == null || value.isBlank();
+    }
+
+    private Long readLongClaim(Claims claims, String name) {
+        Object value = claims.get(name);
+        if (value instanceof Number number) {
+            return number.longValue();
+        }
+        if (value instanceof String string) {
+            try {
+                return Long.valueOf(string);
+            } catch (NumberFormatException ignored) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private List<Long> readLongList(Object value) {
+        if (!(value instanceof Collection<?> collection)) {
+            return List.of();
+        }
+        List<Long> result = collection.stream()
+                .map(item -> item instanceof Number || item instanceof String ? item : null)
+                .map(item -> {
+                    if (item == null) {
+                        return null;
+                    }
+                    try {
+                        return item instanceof Number number
+                                ? number.longValue()
+                                : Long.valueOf((String) item);
+                    } catch (NumberFormatException ignored) {
+                        return null;
+                    }
+                })
+                .toList();
+        if (result.size() != collection.size()
+                || result.stream().anyMatch(item -> item == null || item <= 0)) {
+            return List.of();
+        }
+        return result;
     }
 
     private Set<String> readStringSet(Object value) {
