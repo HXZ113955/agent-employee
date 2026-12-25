@@ -1,0 +1,43 @@
+name: Vue contracts and real Java browser acceptance
+on: [push, pull_request]
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.12'
+      - name: Documentation links
+        working-directory: python-rag
+        run: uv run python -m scripts.check_project_docs
+      - name: Build real Java API
+        working-directory: java-api
+        run: |
+          chmod +x mvnw
+          ./mvnw package -q -DskipTests
+      - name: Frozen dependencies, contracts, types and unit tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+          npm test
+      - name: Actual browser and Java HTTP acceptance
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vue-interface-acceptance
+          path: frontend/reports/

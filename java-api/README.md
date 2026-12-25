@@ -9,7 +9,10 @@ Set the variables from the repository `.env.example`. The local SMS adapter need
 PowerShell example:
 
 ```powershell
-$env:JWT_SECRET = "replace-with-a-random-secret-at-least-32-bytes"
+$env:SPRING_PROFILES_ACTIVE = "dev"
+$env:JWT_USER_SECRET = "replace-with-a-random-user-secret-at-least-32-bytes"
+$env:JWT_SERVICE_SECRET = "replace-with-a-different-service-secret-at-least-32-bytes"
+$env:JWT_CALLBACK_SECRET = "replace-with-a-different-callback-secret-at-least-32-bytes"
 $env:AUTH_SMS_FIXED_CODE = "123456"
 ./mvnw.cmd spring-boot:run
 ```
@@ -51,6 +54,22 @@ Tenant and knowledge-base endpoints:
 | `POST` | `/api/v1/kb/{knowledgeBaseId}/acl` | Grant tenant, department, or user visibility |
 
 ## Verification
+
+The MySQL document/task slice provides `POST /api/v1/documents`,
+`GET /api/v1/tasks/{taskId}`, and `POST /internal/rag/task-events`.
+It uses persisted membership/RBAC/KB checks, a transactional event ledger and
+durable dispatch intent. Uploads are private to their creator and default disabled;
+enable `DOCUMENT_INGEST_ENABLED=true` only with `mysql` plus `dev`/`test` until
+production scanning is implemented. Java requires `JAVA_MINIO_*`, `MINIO_BUCKET`
+and `RAG_BASE_URL`; Python receives no MinIO or user signing credentials.
+This does not replace the existing in-memory authentication/KB management adapters.
+
+Current interface/browser and four-store acceptance evidence:
+[latest acceptance](../docs/最新验收记录.md),
+[Java response contract](../docs/后端接口与返回数据.md),
+[Vue client](../frontend/README.md).
+The original process-restart procedure is retained in the
+[historical acceptance guide](../docs/archive/Java持久化与业务联调验收.md).
 
 ```powershell
 ./mvnw.cmd clean test

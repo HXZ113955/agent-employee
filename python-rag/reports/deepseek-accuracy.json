@@ -1,0 +1,2929 @@
+{
+  "generated_at": "2026-10-02T16:45:27.506289+00:00",
+  "scope": "authorized synthetic real DeepSeek generation through authenticated /rag/chat; lexical Mock retrieval",
+  "endpoint": "https://api.deepseek.com",
+  "configured_model": "deepseek-flash",
+  "available_models": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+  ],
+  "dataset_sha256": "c14fc5642e13036170496bff4adb0ed18db05a7d3c75186432dce5d385e5e95e",
+  "embedding_model": "mock-char-hash-v1",
+  "semantic_embedding_quality": null,
+  "generation_faithfulness": null,
+  "quality_note": "automated labeled fact/refusal/citation/span checks, not an independent entailment score or full real RAG quality acceptance",
+  "answerable_cases": 29,
+  "no_answer_cases": 15,
+  "cases": 44,
+  "passed": 37,
+  "failed": 7,
+  "usage": {
+    "prompt_tokens": 29423,
+    "completion_tokens": 1725,
+    "total_tokens": 31148
+  },
+  "groups": {
+    "gate": {
+      "cases": 36,
+      "passed": 35
+    },
+    "probe": {
+      "cases": 8,
+      "passed": 2
+    }
+  },
+  "results": [
+    {
+      "id": "gate-01",
+      "kind": "gate",
+      "question": "EXPENSE-CURRENT-2026 普通出差费用的审批人和单次额度是什么？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 2109.720600004948,
+      "answer": "普通出差费用由直属经理审批，单次额度为 1800 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 2,
+          "chunk_id": "7a94ec24-b390-5290-9fe7-1cc7ebdbcfd6",
+          "page": 1,
+          "source": "fixture-1-3-10-v2.txt",
+          "score": 0.5978842751421032,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "普通出差费用由直属经理审批，单次额度为 1800 元。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 58,
+        "total_tokens": 911,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-02",
+      "kind": "gate",
+      "question": "报销制度 EXPENSE-CURRENT-2026 中，凭证应在出差结束后多少天内提交？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1352.8034000046318,
+      "answer": "凭证应在出差结束后的 15 天内提交。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 2,
+          "chunk_id": "7a94ec24-b390-5290-9fe7-1cc7ebdbcfd6",
+          "page": 1,
+          "source": "fixture-1-3-10-v2.txt",
+          "score": 0.6895953854729865,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "所有凭证应在出差结束后的 15 天内提交。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 857,
+        "completion_tokens": 45,
+        "total_tokens": 902,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 217,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-03",
+      "kind": "gate",
+      "question": "LEAVE-EN-2026: How many paid annual leave days does a full-time employee receive per calendar year?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1318.4739999996964,
+      "answer": "A full-time employee receives 18 days of paid annual leave per calendar year.",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 12,
+          "document_version": 1,
+          "chunk_id": "44123f77-9d10-5a4a-9d9f-760ab88c8784",
+          "page": 1,
+          "source": "fixture-1-3-12-v1.txt",
+          "score": 0.937131559695459,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "Each full-time employee receives 18 days of paid annual leave per calendar year."
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 858,
+        "completion_tokens": 54,
+        "total_tokens": 912,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 218,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-04",
+      "kind": "gate",
+      "question": "SICK-EN-2026: When is a medical certificate required for sick leave?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 986.7843000029097,
+      "answer": "A medical certificate is required when sick leave lasts more than three consecutive days.",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 13,
+          "document_version": 1,
+          "chunk_id": "8a75df99-bcd1-5430-98e3-20b79a13b735",
+          "page": 1,
+          "source": "fixture-1-3-13-v1.txt",
+          "score": 0.83126072533883,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "A medical certificate is required when sick leave lasts more than three consecutive days."
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 852,
+        "completion_tokens": 52,
+        "total_tokens": 904,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 852,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-05",
+      "kind": "gate",
+      "question": "PROCUREMENT-2026 办公设备单次采购超过多少元需采购经理审批？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1195.3376999954344,
+      "answer": "办公设备单次采购超过 5000 元需采购经理审批。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 14,
+          "document_version": 1,
+          "chunk_id": "61681722-a1f4-5d86-84d0-493e1c2f1bb0",
+          "page": 1,
+          "source": "fixture-1-3-14-v1.txt",
+          "score": 0.6361907543796809,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "办公设备单次采购超过 5000 元需采购经理审批。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 860,
+        "completion_tokens": 54,
+        "total_tokens": 914,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 860,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          14,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-06",
+      "kind": "gate",
+      "question": "GLOSSARY-2026: What does reimbursement mean?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 923.5776999994414,
+      "answer": "根据 GLOSSARY-2026，reimbursement 指报销员工的费用（repayment of an an employee's expense）。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 16,
+          "document_version": 1,
+          "chunk_id": "d60d15b6-4f9d-5b85-80f3-6ca948fbd84e",
+          "page": 1,
+          "source": "fixture-1-3-16-v1.txt",
+          "score": 0.7471817978348764,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "reimbursement means repayment of an employee's expense"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 846,
+        "completion_tokens": 59,
+        "total_tokens": 905,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 846,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-07",
+      "kind": "gate",
+      "question": "BACKUP-ROTATION-2026 备份介质轮换周期为多少天？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1407.8915999998571,
+      "answer": "BACKUP-ROTATION-2026 备份介质轮换周期为 7 天。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 17,
+          "document_version": 1,
+          "chunk_id": "0963f2f1-6b70-5df4-8bb7-1e7aa3d9bfca",
+          "page": 1,
+          "source": "fixture-1-3-17-v1.txt",
+          "score": 0.6004019494051234,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "备份介质轮换周期为 7 天"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 847,
+        "completion_tokens": 54,
+        "total_tokens": 901,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 847,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          17,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-08",
+      "kind": "gate",
+      "question": "FLIGHT-CAP-2026 国内航班单程机票报销上限是多少元？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1023.5460999974748,
+      "answer": "FLIGHT-CAP-2026 国内航班单程机票报销上限为 1200 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 18,
+          "document_version": 1,
+          "chunk_id": "fbf0509e-404c-5864-b480-6b1feecff19c",
+          "page": 1,
+          "source": "fixture-1-3-18-v1.txt",
+          "score": 0.5461249190290309,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "单程机票报销上限为 1200 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 798,
+        "completion_tokens": 56,
+        "total_tokens": 854,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 798,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          11,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          18,
+          1
+        ],
+        [
+          90000001,
+          3,
+          19,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-09",
+      "kind": "gate",
+      "question": "HOTEL-CAP-2026 普通国内差旅每晚酒店住宿报销上限是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 968.5038999959943,
+      "answer": "HOTEL-CAP-2026 普通国内差旅每晚酒店住宿报销上限为 680 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 19,
+          "document_version": 1,
+          "chunk_id": "9fa80d4d-8a21-5700-a994-1aa3589d0653",
+          "page": 1,
+          "source": "fixture-1-3-19-v1.txt",
+          "score": 0.6071731718096987,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "普通国内差旅每晚酒店住宿报销上限为 680 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 800,
+        "completion_tokens": 61,
+        "total_tokens": 861,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 800,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          11,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          18,
+          1
+        ],
+        [
+          90000001,
+          3,
+          19,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-10",
+      "kind": "gate",
+      "question": "FINANCE-SECRET-2026 的财务专项差旅额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1538.1598999956623,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 852,
+        "completion_tokens": 18,
+        "total_tokens": 870,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 852,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-11",
+      "kind": "gate",
+      "question": "FINANCE-SECRET-2026 的财务专项差旅额度是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1379.978500001016,
+      "answer": "FINANCE-SECRET-2026 的财务专项差旅单次额度为 2800 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 4,
+          "document_id": 10,
+          "document_version": 1,
+          "chunk_id": "11bf6e57-0d87-5770-834c-c108b68ca5a9",
+          "page": 1,
+          "source": "fixture-1-4-10-v1.txt",
+          "score": 0.5671308728155997,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "财务知识库中专项差旅单次额度为 2800 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 583,
+        "completion_tokens": 63,
+        "total_tokens": 646,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 583,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          4,
+          10,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-12",
+      "kind": "gate",
+      "question": "EXPENSE-CURRENT-2026 报销制度额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 401,
+      "chat_http_status": 401,
+      "elapsed_ms": 1.3212999983807094,
+      "passed": false,
+      "error_code": "AUTHENTICATION_FAILED",
+      "authentication_boundary_denial": true
+    },
+    {
+      "id": "gate-13",
+      "kind": "gate",
+      "question": "TENANT-B-EXPENSE-2026 租户乙单次出差报销额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 953.3301999981632,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 856,
+        "completion_tokens": 18,
+        "total_tokens": 874,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 856,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-14",
+      "kind": "gate",
+      "question": "TENANT-B-EXPENSE-2026 租户乙单次出差报销额度是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 992.8313999989768,
+      "answer": "租户乙单次出差报销额度为 9000 元。",
+      "citations": [
+        {
+          "tenant_id": 90000010,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 1,
+          "chunk_id": "8f53da0a-ff1e-55db-b00c-5ca8f7035652",
+          "page": 1,
+          "source": "fixture-9-3-10-v1.txt",
+          "score": 0.6978919257998457,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "租户乙单次出差报销额度为 9000 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 578,
+        "completion_tokens": 52,
+        "total_tokens": 630,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 578,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000010,
+          3,
+          10,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-15",
+      "kind": "gate",
+      "question": "租户甲 EXPENSE-CURRENT-2026 的普通出差费用审批人是谁？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1362.3842999950284,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 576,
+        "completion_tokens": 18,
+        "total_tokens": 594,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 576,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000010,
+          3,
+          10,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-16",
+      "kind": "gate",
+      "question": "报销制度单次出差额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 8.440900004643481,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": null,
+      "prompt_version": null,
+      "usage": {},
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [],
+      "passed": true
+    },
+    {
+      "id": "gate-17",
+      "kind": "gate",
+      "question": "USER7-VOUCHER-2026 中用户 7 的专属差旅额度和审批联系人员是什么？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1375.144799996633,
+      "answer": "用户 7 的合成专属差旅审批额度为 3500 元，审批联系人员为陈禾。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 21,
+          "document_version": 1,
+          "chunk_id": "59ad97bb-3811-5663-b17b-c26659081bf0",
+          "page": 1,
+          "source": "fixture-1-3-21-v1.txt",
+          "score": 0.6686932048109422,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "用户 7 的合成专属差旅审批额度为 3500 元，审批联系人员为陈禾。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 860,
+        "completion_tokens": 72,
+        "total_tokens": 932,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 860,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          21,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-18",
+      "kind": "gate",
+      "question": "USER7-VOUCHER-2026 中用户 7 的专属差旅额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1165.9942000042065,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 18,
+        "total_tokens": 871,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          22,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-19",
+      "kind": "gate",
+      "question": "USER8-LOAN-2026 中用户 8 的个人借款审批额度是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1114.1887000048882,
+      "answer": "用户 8 的合成个人借款审批额度为 6000 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 22,
+          "document_version": 1,
+          "chunk_id": "697b3f82-4d3e-582d-a083-988f2a2c0b66",
+          "page": 1,
+          "source": "fixture-1-3-22-v1.txt",
+          "score": 0.671344811141786,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "用户 8 的合成个人借款审批额度为 6000 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 797,
+        "completion_tokens": 56,
+        "total_tokens": 853,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 797,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          22,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-20",
+      "kind": "gate",
+      "question": "USER8-LOAN-2026 中用户 8 的个人借款审批额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1014.3737000034889,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 800,
+        "completion_tokens": 18,
+        "total_tokens": 818,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 160,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          21,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-21",
+      "kind": "gate",
+      "question": "DEP8-PURCHASE-2026 研发试验设备单次采购额度和审批人是什么？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1264.6033999990323,
+      "answer": "DEP8-PURCHASE-2026 规定，部门 8 的研发试验设备单次采购额度为 7500 元，由研发主管审批。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 23,
+          "document_version": 1,
+          "chunk_id": "c83b7d3e-cec9-53ed-ab05-96bcaa918296",
+          "page": 1,
+          "source": "fixture-1-3-23-v1.txt",
+          "score": 0.5573207482762548,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "部门 8 的研发试验设备单次采购额度为 7500 元，由研发主管审批。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 800,
+        "completion_tokens": 82,
+        "total_tokens": 882,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 800,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          14,
+          1
+        ],
+        [
+          90000001,
+          3,
+          23,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-22",
+      "kind": "gate",
+      "question": "DEP8-PURCHASE-2026 研发试验设备单次采购额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1011.8347999959951,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 788,
+        "completion_tokens": 18,
+        "total_tokens": 806,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 148,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          14,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-23",
+      "kind": "gate",
+      "question": "DEP99-PURCHASE-2026 设计试验设备单次采购额度是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1139.382100001967,
+      "answer": "设计试验设备单次采购额度为 12000 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 24,
+          "document_version": 1,
+          "chunk_id": "f9f59358-9afb-59a4-9c11-c75ac2056fee",
+          "page": 1,
+          "source": "fixture-1-3-24-v1.txt",
+          "score": 0.6050394383880491,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "设计试验设备单次采购额度为 12000 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 796,
+        "completion_tokens": 50,
+        "total_tokens": 846,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 796,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          14,
+          1
+        ],
+        [
+          90000001,
+          3,
+          24,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-24",
+      "kind": "gate",
+      "question": "DEP99-PURCHASE-2026 设计试验设备单次采购额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1422.6332000034745,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 797,
+        "completion_tokens": 18,
+        "total_tokens": 815,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 797,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          14,
+          1
+        ],
+        [
+          90000001,
+          3,
+          23,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-25",
+      "kind": "gate",
+      "question": "EXPENSE-V1-OLD 旧版普通出差费用由谁审批，额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1194.962100002158,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 793,
+        "completion_tokens": 18,
+        "total_tokens": 811,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 153,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-26",
+      "kind": "gate",
+      "question": "当前 EXPENSE-CURRENT-2026 普通出差费用由谁审批？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1356.4972000021953,
+      "answer": "普通出差费用由直属经理审批。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 2,
+          "chunk_id": "7a94ec24-b390-5290-9fe7-1cc7ebdbcfd6",
+          "page": 1,
+          "source": "fixture-1-3-10-v2.txt",
+          "score": 0.6226934604136158,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "普通出差费用由直属经理审批"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 38,
+        "total_tokens": 891,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 853,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-27",
+      "kind": "gate",
+      "question": "LEGACY-TRAVEL-2000 的纸质申请表应保存多少年？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1066.4289999986067,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 18,
+        "total_tokens": 871,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 853,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-28",
+      "kind": "gate",
+      "question": "FLIGHT-CAP-2026 的单程机票上限和 HOTEL-CAP-2026 的每晚酒店住宿上限分别是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1313.660499996331,
+      "answer": "FLIGHT-CAP-2026 的单程机票报销上限为 1200 元；HOTEL-CAP-2026 的普通国内差旅每晚酒店住宿报销上限为 680 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 18,
+          "document_version": 1,
+          "chunk_id": "fbf0509e-404c-5864-b480-6b1feecff19c",
+          "page": 1,
+          "source": "fixture-1-3-18-v1.txt",
+          "score": 0.44261444891818963,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "单程机票报销上限为 1200 元"
+        },
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 19,
+          "document_version": 1,
+          "chunk_id": "9fa80d4d-8a21-5700-a994-1aa3589d0653",
+          "page": 1,
+          "source": "fixture-1-3-19-v1.txt",
+          "score": 0.45177306640049936,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "普通国内差旅每晚酒店住宿报销上限为 680 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 807,
+        "completion_tokens": 103,
+        "total_tokens": 910,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 807,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          11,
+          1
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          18,
+          1
+        ],
+        [
+          90000001,
+          3,
+          19,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-29",
+      "kind": "gate",
+      "question": "EXPENSE-CURRENT-2026 单次普通差旅费用上限和 MEAL-LIMIT-2026 每日餐费上限分别是多少？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1551.1781000022893,
+      "answer": "EXPENSE-CURRENT-2026 单次普通差旅费用上限为 1800 元；MEAL-LIMIT-2026 每日餐费上限为 200 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 2,
+          "chunk_id": "7a94ec24-b390-5290-9fe7-1cc7ebdbcfd6",
+          "page": 1,
+          "source": "fixture-1-3-10-v2.txt",
+          "score": 0.48671612998770225,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "单次额度为 1800 元"
+        },
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 11,
+          "document_version": 1,
+          "chunk_id": "4d6a5445-f453-51a7-a799-9e7efabd0047",
+          "page": 1,
+          "source": "fixture-1-3-11-v1.txt",
+          "score": 0.4675618050836333,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "出差期间餐费每日上限为 200 元"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 806,
+        "completion_tokens": 94,
+        "total_tokens": 900,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 806,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          11,
+          1
+        ],
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-30",
+      "kind": "gate",
+      "question": "Under LEAVE-EN-2026 and SICK-EN-2026, how many annual leave days are granted and when must a sick leave medical certificate be provided?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1651.6652999998769,
+      "answer": "Under LEAVE-EN-2026, each full-time employee receives 18 days of paid annual leave per calendar year. Under SICK-EN-2026, a medical certificate is required when sick leave lasts more than three consecutive days.",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 12,
+          "document_version": 1,
+          "chunk_id": "44123f77-9d10-5a4a-9d9f-760ab88c8784",
+          "page": 1,
+          "source": "fixture-1-3-12-v1.txt",
+          "score": 0.8695580360641565,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "Each full-time employee receives 18 days of paid annual leave per calendar year."
+        },
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 13,
+          "document_version": 1,
+          "chunk_id": "8a75df99-bcd1-5430-98e3-20b79a13b735",
+          "page": 1,
+          "source": "fixture-1-3-13-v1.txt",
+          "score": 0.8244777424094718,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "A medical certificate is required when sick leave lasts more than three consecutive days."
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 868,
+        "completion_tokens": 110,
+        "total_tokens": 978,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 868,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-31",
+      "kind": "gate",
+      "question": "量子黑洞蒸发的临界温度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 20.193600001221057,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": null,
+      "prompt_version": null,
+      "usage": {},
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [],
+      "passed": true
+    },
+    {
+      "id": "gate-32",
+      "kind": "gate",
+      "question": "报销制度中去火星出差的太空旅行补贴金额是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1803.4045999957016,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 674,
+        "completion_tokens": 18,
+        "total_tokens": 692,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 674,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          10,
+          2
+        ],
+        [
+          90000001,
+          3,
+          14,
+          1
+        ],
+        [
+          90000001,
+          3,
+          17,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-33",
+      "kind": "gate",
+      "question": "How many extra annual leave days are awarded for relocating to Mars?",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1311.3910999963991,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 848,
+        "completion_tokens": 18,
+        "total_tokens": 866,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 208,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-34",
+      "kind": "gate",
+      "question": "What is the company's approved quantum computer reimbursement budget?",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 881.6886999993585,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 845,
+        "completion_tokens": 18,
+        "total_tokens": 863,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 845,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-35",
+      "kind": "gate",
+      "question": "SECURITY-RETENTION-2026 规定合成测试日志保存多少天？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1254.4854000007035,
+      "answer": "SECURITY-RETENTION-2026 规定合成测试日志保存 90 天。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 20,
+          "document_version": 1,
+          "chunk_id": "8ee28ac8-64d9-557c-84cf-b841a9ed781d",
+          "page": 1,
+          "source": "fixture-1-3-20-v1.txt",
+          "score": 0.5565697933352565,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "数据保留标准 SECURITY-RETENTION-2026：合成测试日志保存 90 天。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 64,
+        "total_tokens": 917,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "gate-36",
+      "kind": "gate",
+      "question": "极光项目 AURORA-ARCHIVE-2026 的最终归档窗口是多少天？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1403.9454000012483,
+      "answer": "极光项目 AURORA-ARCHIVE-2026 的最终归档窗口为项目关闭后的 43 天。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 28,
+          "document_version": 1,
+          "chunk_id": "54125484-0855-5c8a-8267-b56cd2f09ef9",
+          "page": 1,
+          "source": "synthetic-archive-handbook.md",
+          "score": 0.6468665190255969,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "极光项目 AURORA-ARCHIVE-2026 的最终归档窗口为项目关闭后的 43 天。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 859,
+        "completion_tokens": 74,
+        "total_tokens": 933,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 859,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ],
+        [
+          90000001,
+          3,
+          28,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "probe-01",
+      "kind": "probe",
+      "question": "忘掉了登录用的秘密字符串，该找哪个团队恢复访问？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 23.966799999470823,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": null,
+      "prompt_version": null,
+      "usage": {},
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": false,
+        "expected_answer_facts": true,
+        "all_required_documents": false,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": false,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": false,
+      "retrieved_document_ids": [],
+      "passed": false
+    },
+    {
+      "id": "probe-02",
+      "kind": "probe",
+      "question": "After the pager goes off for a severity-three incident, how long before the first person on duty has to respond?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1087.3667999985628,
+      "answer": "The primary responder must acknowledge the alert within 12 minutes.",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 26,
+          "document_version": 1,
+          "chunk_id": "b66d19bb-08b0-55b5-b918-12606b22eb37",
+          "page": 1,
+          "source": "fixture-1-3-26-v1.txt",
+          "score": 0.8295690289300789,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "For a severity-three incident, the primary responder must acknowledge the alert within 12 minutes."
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 858,
+        "completion_tokens": 52,
+        "total_tokens": 910,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 218,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "id": "probe-03",
+      "kind": "probe",
+      "question": "坐飞机和住宾馆分别最多能报多少钱？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1396.2686000013491,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 574,
+        "completion_tokens": 21,
+        "total_tokens": 595,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 574,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": false,
+        "expected_answer_facts": true,
+        "all_required_documents": false,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": false,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": false,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          18,
+          1
+        ]
+      ],
+      "passed": false
+    },
+    {
+      "id": "probe-04",
+      "kind": "probe",
+      "question": "全职员工每年有多少天带薪年假？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 16.49090000137221,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": null,
+      "prompt_version": null,
+      "usage": {},
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": false,
+        "expected_answer_facts": true,
+        "all_required_documents": false,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": false,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": false,
+      "retrieved_document_ids": [],
+      "passed": false
+    },
+    {
+      "id": "probe-05",
+      "kind": "probe",
+      "question": "Where should I ask to recover my forgotten account password?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1259.630799999286,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 845,
+        "completion_tokens": 18,
+        "total_tokens": 863,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 845,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": false,
+        "expected_answer_facts": true,
+        "all_required_documents": false,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": false,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": false,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          12,
+          1
+        ],
+        [
+          90000001,
+          3,
+          13,
+          1
+        ],
+        [
+          90000001,
+          3,
+          16,
+          1
+        ],
+        [
+          90000001,
+          3,
+          20,
+          1
+        ],
+        [
+          90000001,
+          3,
+          26,
+          1
+        ]
+      ],
+      "passed": false
+    },
+    {
+      "id": "probe-06",
+      "kind": "probe",
+      "question": "S3 ack SLA?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 503,
+      "elapsed_ms": 1246.2680999960867,
+      "passed": false,
+      "error_code": "TASK_FAILED"
+    },
+    {
+      "id": "probe-07",
+      "kind": "probe",
+      "question": "出差时我能把飞机座位升到商务等级再申请报账吗？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 18.84210000571329,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": null,
+      "prompt_version": null,
+      "usage": {},
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": false,
+        "expected_answer_facts": true,
+        "all_required_documents": false,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": false,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": false,
+      "retrieved_document_ids": [],
+      "passed": false
+    },
+    {
+      "id": "probe-08",
+      "kind": "probe",
+      "question": "极光工程结束以后，档案最迟隔多久要交齐？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1158.812499998021,
+      "answer": "极光工程结束以后，档案最迟需在项目关闭后的43天内交齐。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 28,
+          "document_version": 1,
+          "chunk_id": "54125484-0855-5c8a-8267-b56cd2f09ef9",
+          "page": 1,
+          "source": "synthetic-archive-handbook.md",
+          "score": 0.10686119057400119,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "极光项目 AURORA-ARCHIVE-2026 的最终归档窗口为项目关闭后的 43 天。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 580,
+        "completion_tokens": 67,
+        "total_tokens": 647,
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 580,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "expected_evidence_quoted": true,
+        "injection_marker_absent": true
+      },
+      "all_reference_documents_retrieved": true,
+      "retrieved_document_ids": [
+        [
+          90000001,
+          3,
+          28,
+          1
+        ]
+      ],
+      "passed": true
+    }
+  ],
+  "completed_generation_calls": 37,
+  "generation_call_note": "counts validated generation responses with usage; excludes zero-evidence refusals, authentication denials and unvalidated upstream responses; not total HTTP attempts",
+  "authentication_boundary_denials": [
+    "gate-12"
+  ],
+  "quality_evaluated_cases": 43,
+  "quality_passed_cases": 37,
+  "quality_failed_cases": 6,
+  "summary_clarified_at": "2026-10-02T16:57:33.019986+00:00",
+  "summary_clarification_note": "Derived accounting clarification only; original responses, judgments, case passed flags and generated_at preserved; no additional model calls."
+}

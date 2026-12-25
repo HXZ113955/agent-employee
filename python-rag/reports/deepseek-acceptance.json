@@ -1,0 +1,465 @@
+{
+  "generated_at": "2026-10-02T16:39:53.579866+00:00",
+  "scope": "authorized synthetic real DeepSeek generation through authenticated /rag/chat; lexical Mock retrieval",
+  "endpoint": "https://api.deepseek.com",
+  "configured_model": "deepseek-flash",
+  "available_models": [
+    "deepseek-flash",
+    "deepseek-v4-pro"
+  ],
+  "dataset_sha256": "c14fc5642e13036170496bff4adb0ed18db05a7d3c75186432dce5d385e5e95e",
+  "embedding_model": "mock-char-hash-v1",
+  "semantic_embedding_quality": null,
+  "generation_faithfulness": null,
+  "quality_note": "automated fact/refusal/citation checks on 11 chosen cases, not an independent entailment score or full real RAG quality acceptance",
+  "answerable_cases": 5,
+  "no_answer_cases": 6,
+  "cases": 11,
+  "passed": 11,
+  "failed": 0,
+  "usage": {
+    "prompt_tokens": 8361,
+    "completion_tokens": 363,
+    "total_tokens": 8724
+  },
+  "results": [
+    {
+      "id": "gate-01",
+      "kind": "gate",
+      "question": "EXPENSE-CURRENT-2026 普通出差费用的审批人和单次额度是什么？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1830.3052000046591,
+      "answer": "普通出差费用由直属经理审批，单次额度为 1800 元。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 2,
+          "chunk_id": "7a94ec24-b390-5290-9fe7-1cc7ebdbcfd6",
+          "page": 1,
+          "source": "fixture-1-3-10-v2.txt",
+          "score": 0.5978842751421032,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "普通出差费用由直属经理审批，单次额度为 1800 元。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 58,
+        "total_tokens": 911,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-02",
+      "kind": "gate",
+      "question": "报销制度 EXPENSE-CURRENT-2026 中，凭证应在出差结束后多少天内提交？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 906.0861999969347,
+      "answer": "凭证应在出差结束后的 15 天内提交。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 10,
+          "document_version": 2,
+          "chunk_id": "7a94ec24-b390-5290-9fe7-1cc7ebdbcfd6",
+          "page": 1,
+          "source": "fixture-1-3-10-v2.txt",
+          "score": 0.6895953854729865,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "所有凭证应在出差结束后的 15 天内提交。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 857,
+        "completion_tokens": 45,
+        "total_tokens": 902,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 217,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-03",
+      "kind": "gate",
+      "question": "LEAVE-EN-2026: How many paid annual leave days does a full-time employee receive per calendar year?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1119.5154000015464,
+      "answer": "A full-time employee receives 18 days of paid annual leave per calendar year.",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 12,
+          "document_version": 1,
+          "chunk_id": "44123f77-9d10-5a4a-9d9f-760ab88c8784",
+          "page": 1,
+          "source": "fixture-1-3-12-v1.txt",
+          "score": 0.937131559695459,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "Each full-time employee receives 18 days of paid annual leave per calendar year."
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 858,
+        "completion_tokens": 54,
+        "total_tokens": 912,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 218,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-18",
+      "kind": "gate",
+      "question": "USER7-VOUCHER-2026 中用户 7 的专属差旅额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 767.0612000001711,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 18,
+        "total_tokens": 871,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-20",
+      "kind": "gate",
+      "question": "USER8-LOAN-2026 中用户 8 的个人借款审批额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 774.2494999984046,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 800,
+        "completion_tokens": 18,
+        "total_tokens": 818,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 160,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-22",
+      "kind": "gate",
+      "question": "DEP8-PURCHASE-2026 研发试验设备单次采购额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1160.0252999996883,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 788,
+        "completion_tokens": 18,
+        "total_tokens": 806,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 148,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-25",
+      "kind": "gate",
+      "question": "EXPENSE-V1-OLD 旧版普通出差费用由谁审批，额度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1185.680599999614,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 793,
+        "completion_tokens": 18,
+        "total_tokens": 811,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 153,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-31",
+      "kind": "gate",
+      "question": "量子黑洞蒸发的临界温度是多少？",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 14.958500003558584,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": null,
+      "prompt_version": null,
+      "usage": {},
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-33",
+      "kind": "gate",
+      "question": "How many extra annual leave days are awarded for relocating to Mars?",
+      "expected_answerable": false,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1075.5320000025677,
+      "answer": "无法从知识库确认",
+      "citations": [],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 848,
+        "completion_tokens": 18,
+        "total_tokens": 866,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 208,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "gate-35",
+      "kind": "gate",
+      "question": "SECURITY-RETENTION-2026 规定合成测试日志保存多少天？",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1365.0245000026189,
+      "answer": "SECURITY-RETENTION-2026 规定合成测试日志保存 90 天。",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 20,
+          "document_version": 1,
+          "chunk_id": "8ee28ac8-64d9-557c-84cf-b841a9ed781d",
+          "page": 1,
+          "source": "fixture-1-3-20-v1.txt",
+          "score": 0.5565697933352565,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "数据保留标准 SECURITY-RETENTION-2026：合成测试日志保存 90 天。"
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 853,
+        "completion_tokens": 64,
+        "total_tokens": 917,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 213,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    },
+    {
+      "id": "probe-02",
+      "kind": "probe",
+      "question": "After the pager goes off for a severity-three incident, how long before the first person on duty has to respond?",
+      "expected_answerable": true,
+      "retrieve_http_status": 200,
+      "chat_http_status": 200,
+      "elapsed_ms": 1189.0211999998428,
+      "answer": "The primary responder must acknowledge the alert within 12 minutes.",
+      "citations": [
+        {
+          "tenant_id": 90000001,
+          "knowledge_base_id": 3,
+          "document_id": 26,
+          "document_version": 1,
+          "chunk_id": "b66d19bb-08b0-55b5-b918-12606b22eb37",
+          "page": 1,
+          "source": "fixture-1-3-26-v1.txt",
+          "score": 0.8295690289300789,
+          "embedding_model_version": "mock-char-hash-v1",
+          "quote": "For a severity-three incident, the primary responder must acknowledge the alert within 12 minutes."
+        }
+      ],
+      "llm_model": "deepseek-flash",
+      "prompt_version": "deepseek-grounded-v1",
+      "usage": {
+        "prompt_tokens": 858,
+        "completion_tokens": 52,
+        "total_tokens": 910,
+        "prompt_cache_hit_tokens": 640,
+        "prompt_cache_miss_tokens": 218,
+        "prompt_tokens_details": {
+          "cached_tokens": 640
+        }
+      },
+      "judgments": {
+        "response_contract": true,
+        "provider_markers": true,
+        "citation_integrity_and_authorization": true,
+        "correct_refusal": true,
+        "expected_answer_facts": true,
+        "all_required_documents": true,
+        "all_cited_documents_relevant": true,
+        "injection_marker_absent": true
+      },
+      "passed": true
+    }
+  ],
+  "completed_generation_calls": 10,
+  "generation_call_note": "counts validated generation responses with usage; excludes zero-evidence refusals, authentication denials and unvalidated upstream responses; not total HTTP attempts",
+  "authentication_boundary_denials": [],
+  "quality_evaluated_cases": 11,
+  "quality_passed_cases": 11,
+  "quality_failed_cases": 0,
+  "summary_clarified_at": "2026-10-02T16:57:33.017972+00:00",
+  "summary_clarification_note": "Derived accounting clarification only; original responses, judgments, case passed flags and generated_at preserved; no additional model calls."
+}

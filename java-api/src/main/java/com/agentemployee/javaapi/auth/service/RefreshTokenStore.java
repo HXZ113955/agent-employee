@@ -1,6 +1,6 @@
 package com.agentemployee.javaapi.auth.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import com.agentemployee.javaapi.auth.config.JwtProperties;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -22,7 +22,8 @@ public class RefreshTokenStore {
     private final long ttlSeconds;
     private final Map<String, Session> sessions = new ConcurrentHashMap<>();
 
-    public RefreshTokenStore(@Value("${jwt.refresh-token-ttl-seconds:2592000}") long ttlSeconds) {
+    public RefreshTokenStore(JwtProperties properties) {
+        long ttlSeconds = properties.getRefreshTokenTtlSeconds();
         if (ttlSeconds < 60) {
             throw new IllegalArgumentException("jwt.refresh-token-ttl-seconds must be at least 60");
         }

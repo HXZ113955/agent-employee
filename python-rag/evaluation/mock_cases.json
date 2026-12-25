@@ -1,0 +1,12 @@
+{
+  "documents": [
+    {"tenant_id": 1, "doc_id": 10, "text": "报销制度编号 RULE-A-2026：出差费用由经理审批。"},
+    {"tenant_id": 9, "doc_id": 11, "text": "报销制度编号 RULE-B-2026：出差费用由财务审批。"}
+  ],
+  "cases": [
+    {"tenant_id": 1, "question": "RULE-A-2026 报销制度", "expected_doc": 10},
+    {"tenant_id": 9, "question": "RULE-B-2026 报销制度", "expected_doc": 11},
+    {"tenant_id": 3, "question": "报销制度", "expected_doc": null},
+    {"tenant_id": 1, "question": "量子黑洞", "expected_doc": null}
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "date": "2026-10-03",
+  "timezone": "America/Los_Angeles",
+  "status": "documentation_confirmed_with_gaps",
+  "openapi_valid": true,
+  "java_document_examples_validated": 15,
+  "python_document_examples_validated": 12,
+  "python_sse_events_validated": 2,
+  "python_request_models_compared": 4,
+  "java_operations": {
+    "implemented": 14,
+    "planned": 6
+  },
+  "java_planned_operations": [
+    "POST /api/v1/tasks/{taskId}/retry",
+    "POST /api/v1/tasks/{taskId}/cancel",
+    "GET /api/v1/tasks/{taskId}/events",
+    "POST /api/v1/chat",
+    "GET /api/v1/chat/history",
+    "GET /api/v1/audit/logs"
+  ],
+  "documented_gap_ids": [
+    "I01",
+    "I02",
+    "I03",
+    "I04",
+    "I05",
+    "I06",
+    "I07",
+    "I08",
+    "I09",
+    "I10",
+    "I11",
+    "I12"
+  ],
+  "local_document_links_checked": 88,
+  "interface_sync_complete": false,
+  "backend_acceptance_ready": false,
+  "frontend_ready": false,
+  "scope": "Read-only schema/example/model and document validation. No new runtime, live storage or external model acceptance."
+}

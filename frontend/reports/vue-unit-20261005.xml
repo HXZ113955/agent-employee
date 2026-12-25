@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="13" failures="0" errors="0" time="0.087069">
+    <testsuite name="tests/unit/client.test.ts" timestamp="2026-10-05T13:14:05.597Z" hostname="LAPTOP-5OCB55LL" tests="13" failures="0" errors="0" skipped="0" time="0.087069">
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; rejects missing stable return fields instead of creating empty UI data" time="0.0229822">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; rejects rounded large IDs and parses only safe positive request IDs" time="0.001722">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; requires HTTP and envelope request IDs to match" time="0.0031369">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; rejects non-JSON proxy responses without exposing their body" time="0.0007046">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; preserves field names and nulls from Java" time="0.0007407">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; accepts logout 204 only with empty body and clears session first" time="0.000392">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; rejects an undocumented empty success status" time="0.0003999">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; discards a protected response when logout happens during body reading" time="0.0026312">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; uses one rotating refresh for concurrent expired reads" time="0.0254115">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; refreshes but never automatically repeats a mutation" time="0.0007747">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; cannot restore a logged-out session with a late refresh" time="0.0230361">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; sends FormData without forcing a multipart boundary and retains the idempotency key" time="0.0032087">
+        </testcase>
+        <testcase classname="tests/unit/client.test.ts" name="Java response contract and request safety &gt; reports a sanitized network failure" time="0.0005538">
+        </testcase>
+    </testsuite>
+</testsuites>

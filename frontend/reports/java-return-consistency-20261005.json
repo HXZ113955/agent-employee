@@ -1,0 +1,115 @@
+{
+  "date": "2026-10-05",
+  "contract_version": "1.2.1",
+  "scope": "Real Java HTTP through generated response validators; browser flows are reported separately.",
+  "all_observed_responses_valid": true,
+  "observations": [
+    {
+      "operation": "health",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "5c04f4f9-d04f-4d4e-b694-8dadb9ce238c"
+    },
+    {
+      "operation": "login",
+      "status": 401,
+      "contractValid": true,
+      "requestId": "2aaff5d4-2b90-4995-a213-162eee8dc80f"
+    },
+    {
+      "operation": "sendSmsCode",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "27bad6df-a9db-4569-8c40-4164b025ef5c"
+    },
+    {
+      "operation": "smsLogin",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "1bb48e5f-1a1e-44bd-b9ac-ecb57435df12"
+    },
+    {
+      "operation": "currentTenant",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "521eb4ce-d569-4b6e-97f4-2b551cfaaed5"
+    },
+    {
+      "operation": "listKnowledgeBases",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "d23bf745-26ea-4657-a962-712e125e0fb4"
+    },
+    {
+      "operation": "createKnowledgeBase",
+      "status": 201,
+      "contractValid": true,
+      "requestId": "07e6bb44-9be0-4c04-b4dc-fa162b018bf2"
+    },
+    {
+      "operation": "createKnowledgeBase",
+      "status": 400,
+      "contractValid": true,
+      "requestId": "2f668756-5ed4-48c8-88b3-14034fabcc8e"
+    },
+    {
+      "operation": "listKnowledgeBaseAcl",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "dfd4d769-bee6-4737-b07d-2c0037cce7c2"
+    },
+    {
+      "operation": "grantKnowledgeBaseAcl",
+      "status": 201,
+      "contractValid": true,
+      "requestId": "f4f36180-3658-466e-944e-381e92333e48"
+    },
+    {
+      "operation": "grantKnowledgeBaseAcl",
+      "status": 400,
+      "contractValid": true,
+      "requestId": "61e8d180-f523-45f5-ae7e-0c4bc12c7255"
+    },
+    {
+      "operation": "listKnowledgeBaseAcl",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "661f301d-e80a-4d3a-b8a5-08f1c28ab6e6"
+    },
+    {
+      "operation": "refreshToken",
+      "status": 200,
+      "contractValid": true,
+      "requestId": "71411367-73e7-44c2-a060-0d836e562a50"
+    },
+    {
+      "operation": "uploadDocument",
+      "status": 404,
+      "contractValid": true,
+      "requestId": "9866267a-a876-4d2e-95ad-cf32b79be60f"
+    },
+    {
+      "operation": "getTask",
+      "status": 404,
+      "contractValid": true,
+      "requestId": "0d3660b2-98e1-4a72-9e86-03a8594ffeaa"
+    },
+    {
+      "operation": "logout",
+      "status": 204,
+      "contractValid": true,
+      "requestId": "6d994dba-d5a4-4a4b-8935-ebbe927ba870"
+    },
+    {
+      "operation": "refreshToken",
+      "status": 401,
+      "contractValid": true,
+      "requestId": "01bd3a93-b2a1-46d7-8e48-9e9e18ae9460"
+    }
+  ],
+  "blocked": [
+    "Persisted login-to-upload authorization",
+    "Public chat/history/audit and task SSE/retry/cancel",
+    "Real semantic RAG quality"
+  ]
+}

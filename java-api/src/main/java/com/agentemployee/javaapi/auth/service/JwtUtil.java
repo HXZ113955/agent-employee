@@ -36,17 +36,32 @@ public class JwtUtil {
 
     @PostConstruct
     void initialize() {
-        String configuredSecret = properties.getSecret();
-        if (configuredSecret == null || configuredSecret.isBlank()) {
-            signingKey = Jwts.SIG.HS256.key().build();
-            LOGGER.warn("JWT secret is not configured; generated an ephemeral development key");
-        } else {
-            byte[] bytes = configuredSecret.getBytes(StandardCharsets.UTF_8);
-            if (bytes.length < 32) {
-                throw new IllegalStateException("jwt.secret must contain at least 32 UTF-8 bytes");
+        java.util.Set<String> secrets = new java.util.HashSet<>();
+        for (var config : List.of(properties.getUser(), properties.getService(), properties.getCallback())) {
+            if (config.getSecret().isBlank()) {
+                if (!properties.isDevelopment()) {
+                    throw new IllegalStateException("JWT keys must be configured outside development");
+                }
+                config.setSecret(UUID.randomUUID().toString() + UUID.randomUUID());
+                LOGGER.warn("Generated ephemeral development JWT key: {}", config.getKeyId());
             }
-            signingKey = Keys.hmacShaKeyFor(bytes);
+            if (!secrets.add(config.getSecret())) {
+                throw new IllegalStateException("JWT trust domains must use distinct secrets");
+            }
+            key(config.getSecret());
+            if (config.getKeyId().isBlank()) throw new IllegalStateException("JWT kid is required");
+            if (config.getPreviousSecret().isBlank() != config.getPreviousKeyId().isBlank()) {
+                throw new IllegalStateException("Previous JWT key and kid must be configured together");
+            }
+            if (!config.getPreviousSecret().isBlank()) {
+                key(config.getPreviousSecret());
+                if (!secrets.add(config.getPreviousSecret())
+                        || config.getKeyId().equals(config.getPreviousKeyId())) {
+                    throw new IllegalStateException("Previous JWT key must be distinct");
+                }
+            }
         }
+        signingKey = key(properties.getUser().getSecret());
         if (properties.getAccessTokenTtlSeconds() < 60 || properties.getServiceTokenTtlSeconds() < 1) {
             throw new IllegalStateException("JWT TTL configuration is invalid");
         }
@@ -67,7 +82,7 @@ public class JwtUtil {
         Instant now = Instant.now();
         Instant expiry = now.plusSeconds(properties.getAccessTokenTtlSeconds());
         var builder = Jwts.builder()
-                .header().keyId(properties.getKeyId()).and()
+                .header().keyId(properties.getUser().getKeyId()).and()
                 .issuer(properties.getIssuer())
                 .subject(Long.toString(user.id()))
                 .audience().add(properties.getUserAudience()).and()
@@ -107,7 +122,7 @@ public class JwtUtil {
         Instant now = Instant.now();
         Instant expiry = now.plusSeconds(properties.getServiceTokenTtlSeconds());
         var builder = Jwts.builder()
-                .header().keyId(properties.getKeyId()).and()
+                .header().keyId(properties.getService().getKeyId()).and()
                 .issuer(properties.getIssuer())
                 .subject(request.requestId())
                 .audience().add(request.audience()).and()
@@ -130,11 +145,11 @@ public class JwtUtil {
         if (request.departmentIds() != null && !request.departmentIds().isEmpty()) {
             builder.claim("department_ids", request.departmentIds());
         }
-        return builder.signWith(signingKey, Jwts.SIG.HS256).compact();
+        return builder.signWith(key(properties.getService().getSecret()), Jwts.SIG.HS256).compact();
     }
 
     public JwtPrincipal parseAccessToken(String token) {
-        Claims claims = parse(token, properties.getUserAudience());
+        Claims claims = parse(token, properties.getUserAudience(), properties.getUser(), properties.getIssuer());
         if (!"user".equals(claims.get("token_type", String.class))) {
             throw new JwtException("not a user token");
         }
@@ -148,7 +163,7 @@ public class JwtUtil {
     }
 
     public Claims parseServiceToken(String token, String audience, String requiredScope) {
-        Claims claims = parse(token, audience);
+        Claims claims = parse(token, audience, properties.getService(), properties.getIssuer());
         if (!"service".equals(claims.get("token_type", String.class))) {
             throw new JwtException("not a service token");
         }
@@ -167,6 +182,45 @@ public class JwtUtil {
         return claims;
     }
 
+    /** Validates callback identity and binds it to Java's persisted task context. */
+    public Claims parseCallbackToken(String token, String requestId, long tenantId, long userId) {
+        Claims claims = parse(token, "java-api", properties.getCallback(), "python-rag");
+        long lifetime = claims.getExpiration().getTime() - claims.getIssuedAt().getTime();
+        if (!"service".equals(claims.get("token_type"))
+                || lifetime <= 0 || lifetime > 60000
+                || claims.getIssuedAt().after(new Date())
+                || claims.getNotBefore().after(claims.getExpiration())
+                || !readStringSet(claims.get("scope")).equals(Set.of("task:callback"))
+                || !requestId.equals(claims.getSubject())
+                || !requestId.equals(claims.get("request_id"))
+                || !Long.valueOf(tenantId).equals(readLongClaim(claims, "tenant_id"))
+                || !Long.valueOf(userId).equals(readLongClaim(claims, "user_id"))) {
+            throw new JwtException("callback context mismatch");
+        }
+        return claims;
+    }
+
+    /** Signs a grant computed from persisted document metadata, never from public request claims. */
+    public String generateObjectToken(long tenantId, long kbId, long docId, int version, String objectKey,
+            String downloadUrl, String contentHash, String filename, long ownerUserId) {
+        Instant now = Instant.now();
+        return Jwts.builder().header().keyId(properties.getService().getKeyId()).and()
+                .issuer(properties.getIssuer()).subject(objectKey).audience().add("object-storage").and()
+                .issuedAt(Date.from(now)).notBefore(Date.from(now.minusSeconds(1)))
+                .expiration(Date.from(now.plusSeconds(300))).id(UUID.randomUUID().toString())
+                .claim("token_type", "object_access").claim("tenant_id", tenantId).claim("kb_id", kbId)
+                .claim("doc_id", docId).claim("document_version", version).claim("object_key", objectKey)
+                .claim("download_url", downloadUrl).claim("content_sha256", contentHash).claim("filename", filename)
+                .claim("visibility", "USER").claim("user_id", ownerUserId)
+                .signWith(key(properties.getService().getSecret()), Jwts.SIG.HS256).compact();
+    }
+
+    private SecretKey key(String secret) {
+        byte[] bytes = secret.getBytes(StandardCharsets.UTF_8);
+        if (bytes.length < 32) throw new IllegalStateException("JWT key requires at least 32 bytes");
+        return Keys.hmacShaKeyFor(bytes);
+    }
+
     public Long getUserId(String token) {
         return parseAccessToken(token).userId();
     }
@@ -180,24 +234,34 @@ public class JwtUtil {
         }
     }
 
-    private Claims parse(String token, String audience) {
+    private Claims parse(String token, String audience, JwtProperties.KeyConfig config, String issuer) {
         if (token == null || token.isBlank()) {
             throw new JwtException("token is empty");
         }
         Jws<Claims> parsed = Jwts.parser()
-                .verifyWith(signingKey)
-                .requireIssuer(properties.getIssuer())
+                .keyLocator(header -> {
+                    Object kid = header.get("kid");
+                    if (!"HS256".equals(header.get("alg"))) throw new JwtException("invalid algorithm");
+                    if (config.getKeyId().equals(kid)) return key(config.getSecret());
+                    if (!config.getPreviousKeyId().isBlank() && config.getPreviousKeyId().equals(kid)) {
+                        return key(config.getPreviousSecret());
+                    }
+                    throw new JwtException("unknown signing key");
+                })
+                .requireIssuer(issuer)
                 .build()
                 .parseSignedClaims(token);
         if (!"HS256".equals(parsed.getHeader().getAlgorithm())
-                || !properties.getKeyId().equals(parsed.getHeader().getKeyId())) {
+                || !(config.getKeyId().equals(parsed.getHeader().getKeyId())
+                || config.getPreviousKeyId().equals(parsed.getHeader().getKeyId()))) {
             throw new JwtException("unsupported signing key or algorithm");
         }
         Claims claims = parsed.getPayload();
         if (!readStringSet(claims.get("aud")).contains(audience)) {
             throw new JwtException("invalid audience");
         }
-        if (isBlank(claims.getId())) {
+        if (claims.getExpiration() == null || claims.getNotBefore() == null
+                || claims.getIssuedAt() == null || isBlank(claims.getId())) {
             throw new JwtException("token id is missing");
         }
         return claims;
@@ -209,7 +273,8 @@ public class JwtUtil {
 
     private Long readLongClaim(Claims claims, String name) {
         Object value = claims.get(name);
-        if (value instanceof Number number) {
+        if (value instanceof Byte || value instanceof Short || value instanceof Integer || value instanceof Long) {
+            Number number = (Number) value;
             return number.longValue();
         }
         if (value instanceof String string) {

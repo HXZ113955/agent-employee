@@ -23,7 +23,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest(properties = "jwt.secret=tenant-test-secret-value-at-least-32-bytes")
+@org.springframework.test.context.ActiveProfiles("test")
+@SpringBootTest(properties = "jwt.user.secret=tenant-test-secret-value-at-least-32-bytes")
 @AutoConfigureMockMvc
 class TenantKnowledgeBaseIntegrationTests {
 
@@ -72,6 +73,20 @@ class TenantKnowledgeBaseIntegrationTests {
                 .andExpect(jsonPath("$.data.tenantId", is(2001)))
                 .andReturn().getResponse().getContentAsString();
         long knowledgeBaseId = jsonMapper.readTree(createResponse).get("data").get("id").asLong();
+
+        mockMvc.perform(post("/api/v1/kb/" + knowledgeBaseId + "/acl")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .header("X-Request-Id", "tenant-kb-grant-foreign-user")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"scope_type\":\"USER\",\"principal_user_id\":" + otherTenantUser.id() + "}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/v1/kb/" + knowledgeBaseId + "/acl")
+                        .header("Authorization", "Bearer " + ownerToken)
+                        .header("X-Request-Id", "tenant-kb-grant-foreign-department")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"scope_type\":\"DEPARTMENT\",\"principal_department_id\":21}"))
+                .andExpect(status().isBadRequest());
 
         mockMvc.perform(get("/api/v1/kb")
                         .header("Authorization", "Bearer " + readerToken)

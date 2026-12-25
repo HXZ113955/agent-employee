@@ -1,0 +1,1865 @@
+{
+  "version": "1.2.1",
+  "components": {
+    "securitySchemes": {
+      "userJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "User JWT issued by Java. Tenant and user context come from verified claims."
+      },
+      "serviceJwt": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Short-lived Python-to-Java callback JWT with aud=java-api and scope=task:callback."
+      }
+    },
+    "parameters": {
+      "IdempotencyKey": {
+        "name": "Idempotency-Key",
+        "in": "header",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        },
+        "description": "For implemented document upload, reuse the same key for retries of identical user/KB/title/filename/content; changed input with the same tenant-scoped key returns 409. Other referencing operations are planned."
+      },
+      "PageCursor": {
+        "name": "cursor",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        },
+        "description": "Reserved pagination input. GET /api/v1/kb currently accepts but ignores cursor and does not validate its length."
+      },
+      "PageSize": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "description": "GET /api/v1/kb currently validates 1..100 but does not limit the returned items; the endpoint is not paginated yet."
+      },
+      "TaskId": {
+        "name": "taskId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        }
+      },
+      "KnowledgeBaseId": {
+        "name": "knowledgeBaseId",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "format": "int64",
+          "minimum": 1
+        }
+      },
+      "RequestId": {
+        "name": "X-Request-Id",
+        "in": "header",
+        "required": false,
+        "description": "Optional correlation ID. Safe 1..128-character values are echoed in the envelope and response header; missing or invalid values are replaced with a generated UUID. It is not a tenant/user selector.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        }
+      }
+    },
+    "responses": {
+      "Unauthorized": {
+        "description": "Missing, invalid or expired authentication",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "AUTHENTICATION_FAILED",
+              "message": "Authentication is required.",
+              "data": null
+            }
+          }
+        }
+      },
+      "RateLimited": {
+        "description": "SMS cooldown or excessive invalid verification attempts",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "RATE_LIMITED",
+              "message": "Too many requests.",
+              "data": null
+            }
+          }
+        }
+      },
+      "BadRequest": {
+        "description": "Invalid body, parameter or business argument",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "INVALID_ARGUMENT",
+              "message": "The request is invalid.",
+              "data": null
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Missing tenant membership/permission or a disabled feature",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "FORBIDDEN",
+              "message": "You do not have permission to perform this action.",
+              "data": null
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Resource not found in the authorized scope",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "NOT_FOUND",
+              "message": "The requested resource was not found.",
+              "data": null
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Idempotency key input changed or a state transition conflicts",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "examples": {
+              "idempotency": {
+                "value": {
+                  "request_id": "vue-request-001",
+                  "code": "IDEMPOTENCY_CONFLICT",
+                  "message": "The idempotency key has already been used.",
+                  "data": null
+                }
+              },
+              "state": {
+                "value": {
+                  "request_id": "vue-request-001",
+                  "code": "STATE_CONFLICT",
+                  "message": "The requested state transition is not valid.",
+                  "data": null
+                }
+              }
+            }
+          }
+        }
+      },
+      "PayloadTooLarge": {
+        "description": "Multipart upload exceeds the servlet limit",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "INVALID_ARGUMENT",
+              "message": "The uploaded file is too large.",
+              "data": null
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "Unexpected server error; do not display raw details to the user",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "INTERNAL_ERROR",
+              "message": "An unexpected error occurred.",
+              "data": null
+            }
+          }
+        }
+      },
+      "MethodNotAllowed": {
+        "description": "Authenticated requests using a method unsupported by a registered route; public routes do not require authentication. The Allow header lists supported methods.",
+        "headers": {
+          "X-Request-Id": {
+            "$ref": "#/components/headers/RequestId"
+          },
+          "Allow": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "Supported HTTP methods for the matched route."
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            },
+            "example": {
+              "request_id": "vue-request-001",
+              "code": "METHOD_NOT_ALLOWED",
+              "message": "The request method is not allowed.",
+              "data": null
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "HTTP request correlation ID; a safe caller-supplied value or a generated UUID."
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {}
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "code",
+          "message",
+          "data"
+        ],
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9._:-]+$",
+            "description": "HTTP request correlation ID; a safe caller-supplied value or a generated UUID."
+          },
+          "code": {
+            "type": "string",
+            "enum": [
+              "AUTHENTICATION_FAILED",
+              "FORBIDDEN",
+              "NOT_FOUND",
+              "METHOD_NOT_ALLOWED",
+              "INVALID_ARGUMENT",
+              "RATE_LIMITED",
+              "UPSTREAM_TIMEOUT",
+              "TASK_FAILED",
+              "IDEMPOTENCY_CONFLICT",
+              "STATE_CONFLICT",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "English diagnostic message. Vue should render localized text from code and retain request_id for troubleshooting."
+          },
+          "data": {
+            "type": "null"
+          }
+        },
+        "description": "Actual Java failure envelope. UPSTREAM_TIMEOUT and TASK_FAILED exist in ErrorCode, but the current chat gateway is not implemented."
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": [
+          "identifier",
+          "password"
+        ],
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "maxLength": 320,
+            "minLength": 1,
+            "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u1680\\u2000-\\u2006\\u2008-\\u200a\\u2028\\u2029\\u205f\\u3000]"
+          },
+          "password": {
+            "type": "string",
+            "format": "password",
+            "minLength": 8,
+            "maxLength": 128,
+            "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u1680\\u2000-\\u2006\\u2008-\\u200a\\u2028\\u2029\\u205f\\u3000]"
+          },
+          "tenant_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional active tenant selection at login. Required when the user has multiple active memberships. Selection is checked by the in-memory membership adapter. Explicit null is equivalent to omission; zero and negative values return 400 INVALID_ARGUMENT."
+          }
+        }
+      },
+      "RefreshTokenRequest": {
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u1680\\u2000-\\u2006\\u2008-\\u200a\\u2028\\u2029\\u205f\\u3000]"
+          }
+        }
+      },
+      "SmsSendRequest": {
+        "type": "object",
+        "required": [
+          "phone"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^(1\\d{10}|\\+?[1-9]\\d{7,14})$"
+          }
+        }
+      },
+      "SmsLoginRequest": {
+        "type": "object",
+        "required": [
+          "phone",
+          "code"
+        ],
+        "properties": {
+          "phone": {
+            "type": "string",
+            "pattern": "^(1\\d{10}|\\+?[1-9]\\d{7,14})$"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "tenant_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1,
+            "description": "Optional active tenant selection at login. Required when the user has multiple active memberships. Selection is checked by the in-memory membership adapter. Explicit null is equivalent to omission; zero and negative values return 400 INVALID_ARGUMENT."
+          }
+        }
+      },
+      "CreateKnowledgeBaseRequest": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u1680\\u2000-\\u2006\\u2008-\\u200a\\u2028\\u2029\\u205f\\u3000]"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "default_visibility": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "PRIVATE",
+              "DEPARTMENT",
+              "TENANT",
+              null
+            ],
+            "default": "PRIVATE",
+            "description": "Omitted or explicit null becomes PRIVATE. Current DEPARTMENT default visibility alone does not grant department access; use an explicit department ACL."
+          }
+        }
+      },
+      "GrantKnowledgeBaseAclRequest": {
+        "type": "object",
+        "required": [
+          "scope_type"
+        ],
+        "properties": {
+          "scope_type": {
+            "type": "string",
+            "enum": [
+              "TENANT",
+              "DEPARTMENT",
+              "USER"
+            ]
+          },
+          "principal_user_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "principal_department_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          }
+        },
+        "description": "Exactly one scope shape: TENANT has no non-null principal; USER requires only a positive principal_user_id; DEPARTMENT requires only a positive principal_department_id. The unused principal may be omitted or explicit null. Java checks active current-tenant membership/department before granting.",
+        "oneOf": [
+          {
+            "properties": {
+              "scope_type": {
+                "const": "TENANT"
+              },
+              "principal_user_id": {
+                "type": "null"
+              },
+              "principal_department_id": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "required": [
+              "principal_user_id"
+            ],
+            "properties": {
+              "scope_type": {
+                "const": "USER"
+              },
+              "principal_user_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "principal_department_id": {
+                "type": "null"
+              }
+            }
+          },
+          {
+            "required": [
+              "principal_department_id"
+            ],
+            "properties": {
+              "scope_type": {
+                "const": "DEPARTMENT"
+              },
+              "principal_department_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "principal_user_id": {
+                "type": "null"
+              }
+            }
+          }
+        ]
+      },
+      "DocumentUploadRequest": {
+        "type": "object",
+        "required": [
+          "knowledge_base_id",
+          "file"
+        ],
+        "properties": {
+          "knowledge_base_id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Requested resource only; Java rechecks membership and ACL.",
+            "minimum": 1
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "description": "Optional title; defaults to the original filename. Blank titles are rejected.",
+            "pattern": "[^\\u0009-\\u000d\\u001c-\\u0020\\u1680\\u2000-\\u2006\\u2008-\\u200a\\u2028\\u2029\\u205f\\u3000]"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Multipart file. Filename 1..255 characters, no slash/backslash or Unicode control characters (Cc), extension pdf/docx/md/txt (case insensitive); 1..20971520 bytes. Metadata is rejected before reading bytes or invoking persisted business state."
+          }
+        },
+        "description": "Only PDF/DOCX/MD/TXT filenames, non-empty content, and up to 20 MiB are accepted. Content sniffing/scanning and production ingestion are not implemented."
+      },
+      "ChatRequest": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          },
+          "knowledge_base_ids": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "Requested knowledge bases; Java computes the authorized scope."
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "TaskEvent": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "sequence",
+          "task_id",
+          "status",
+          "progress",
+          "request_id"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "task_id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "INDEXING",
+              "RETRYING",
+              "SUCCESS",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "error_code": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "error_message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "index_version": {
+            "type": "string",
+            "maxLength": 128
+          }
+        }
+      },
+      "AuthTokenData": {
+        "type": "object",
+        "required": [
+          "access_token",
+          "refresh_token",
+          "token_type",
+          "expires_in",
+          "user"
+        ],
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "description": "Java user access JWT; never a Python service token."
+          },
+          "refresh_token": {
+            "type": "string",
+            "description": "Opaque rotating refresh token. Persist the replacement token pair after refresh; reuse revokes its family."
+          },
+          "token_type": {
+            "type": "string",
+            "const": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Configured access-token lifetime in seconds."
+          },
+          "user": {
+            "$ref": "#/components/schemas/AuthUserSummary"
+          }
+        }
+      },
+      "AuthUserSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "phone",
+          "email",
+          "tenant_id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tenant_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "SmsSendData": {
+        "type": "object",
+        "required": [
+          "accepted",
+          "cooldown_seconds"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "boolean",
+            "const": true
+          },
+          "cooldown_seconds": {
+            "type": "integer",
+            "format": "int64",
+            "const": 60
+          }
+        },
+        "description": "Local development/test SMS adapter result. accepted=true does not prove delivery by a real SMS provider; the OTP is not returned."
+      },
+      "Tenant": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "KnowledgeBase": {
+        "type": "object",
+        "required": [
+          "id",
+          "tenantId",
+          "ownerUserId",
+          "name",
+          "description",
+          "status",
+          "defaultVisibility"
+        ],
+        "description": "Actual Java record serialization uses camelCase for these fields.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "tenantId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "ownerUserId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "const": "ACTIVE"
+          },
+          "defaultVisibility": {
+            "type": "string",
+            "enum": [
+              "PRIVATE",
+              "DEPARTMENT",
+              "TENANT"
+            ]
+          }
+        }
+      },
+      "KnowledgeBaseListData": {
+        "type": "object",
+        "required": [
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeBase"
+            }
+          },
+          "nextCursor": {
+            "type": "null",
+            "description": "Always null in the current implementation; cursor and effective pagination remain unimplemented."
+          }
+        }
+      },
+      "KnowledgeBaseAclEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "tenantId",
+          "knowledgeBaseId",
+          "scopeType",
+          "principalUserId",
+          "principalDepartmentId",
+          "createdBy"
+        ],
+        "description": "Actual Java record serialization uses camelCase, although request field names use snake_case.",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "tenantId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "knowledgeBaseId": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "scopeType": {
+            "type": "string",
+            "enum": [
+              "TENANT",
+              "DEPARTMENT",
+              "USER"
+            ]
+          },
+          "principalUserId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "principalDepartmentId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "minimum": 1
+          },
+          "createdBy": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          }
+        }
+      },
+      "DocumentUploadData": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "document_id",
+          "request_id"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "document_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Persisted task correlation ID used by Java/Python. This is separate from the top-level HTTP request_id and remains stable on an idempotent upload retry."
+          }
+        },
+        "description": "202 acknowledges submission. Use task_id to poll; document processing has not necessarily succeeded."
+      },
+      "TaskData": {
+        "type": "object",
+        "required": [
+          "task_id",
+          "knowledge_base_id",
+          "document_id",
+          "status",
+          "progress",
+          "sequence",
+          "request_id",
+          "dispatch_state"
+        ],
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "knowledge_base_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "document_id": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "INDEXING",
+              "RETRYING",
+              "SUCCESS",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "progress": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Stable task correlation ID, separate from the top-level HTTP request_id."
+          },
+          "dispatch_state": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "PENDING",
+              "SENDING",
+              "SENT"
+            ],
+            "description": "SENT means the Python dispatch was acknowledged; it does not imply status=SUCCESS."
+          }
+        },
+        "description": "Current document-task query fields. No error_code, error_message, timestamps or task list are returned by this endpoint."
+      },
+      "HealthData": {
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "UP"
+          },
+          "service": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "description": "Application liveness payload; it does not report dependency readiness or RAG quality."
+      },
+      "AuthTokenResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/AuthTokenData"
+              }
+            }
+          }
+        ]
+      },
+      "SmsSendResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/SmsSendData"
+              }
+            }
+          }
+        ]
+      },
+      "TenantResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/Tenant"
+              }
+            }
+          }
+        ]
+      },
+      "KnowledgeBaseResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/KnowledgeBase"
+              }
+            }
+          }
+        ]
+      },
+      "KnowledgeBaseListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/KnowledgeBaseListData"
+              }
+            }
+          }
+        ]
+      },
+      "KnowledgeBaseAclResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/KnowledgeBaseAclEntry"
+              }
+            }
+          }
+        ]
+      },
+      "KnowledgeBaseAclListResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/KnowledgeBaseAclEntry"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "DocumentUploadResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/DocumentUploadData"
+              }
+            }
+          }
+        ]
+      },
+      "TaskResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/TaskData"
+              }
+            }
+          }
+        ]
+      },
+      "HealthResponse": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ApiResponse"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "const": "OK"
+              },
+              "message": {
+                "type": "string",
+                "const": "Success"
+              },
+              "data": {
+                "$ref": "#/components/schemas/HealthData"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "headers": {
+      "RequestId": {
+        "description": "Correlation ID selected by Java; matches the top-level request_id when a JSON envelope is present.",
+        "schema": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._:-]+$"
+        }
+      }
+    }
+  },
+  "operations": {
+    "login": {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthTokenResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "access_token": "<access-token>",
+                  "refresh_token": "<refresh-token>",
+                  "token_type": "Bearer",
+                  "expires_in": 900,
+                  "user": {
+                    "id": 1001,
+                    "phone": "13900000001",
+                    "email": null,
+                    "tenant_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "refreshToken": {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthTokenResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "access_token": "<access-token>",
+                  "refresh_token": "<refresh-token>",
+                  "token_type": "Bearer",
+                  "expires_in": 900,
+                  "user": {
+                    "id": 1001,
+                    "phone": "13900000001",
+                    "email": null,
+                    "tenant_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "sendSmsCode": {
+      "method": "POST",
+      "path": "/api/v1/auth/sms/send",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SmsSendResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "accepted": true,
+                  "cooldown_seconds": 60
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "429": {
+          "$ref": "#/components/responses/RateLimited"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "smsLogin": {
+      "method": "POST",
+      "path": "/api/v1/auth/sms/login",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthTokenResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "access_token": "<access-token>",
+                  "refresh_token": "<refresh-token>",
+                  "token_type": "Bearer",
+                  "expires_in": 900,
+                  "user": {
+                    "id": 1001,
+                    "phone": "13900000001",
+                    "email": null,
+                    "tenant_id": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "logout": {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "responses": {
+        "204": {
+          "description": "Logged out; empty body.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          }
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "currentTenant": {
+      "method": "GET",
+      "path": "/api/v1/tenants/current",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "id": 1,
+                  "name": "Local development tenant",
+                  "status": "ACTIVE"
+                }
+              }
+            }
+          }
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "listKnowledgeBases": {
+      "method": "GET",
+      "path": "/api/v1/kb",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeBaseListResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "items": [
+                    {
+                      "id": 1001,
+                      "tenantId": 1,
+                      "ownerUserId": 1001,
+                      "name": "Demo knowledge base",
+                      "description": null,
+                      "status": "ACTIVE",
+                      "defaultVisibility": "PRIVATE"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "createKnowledgeBase": {
+      "method": "POST",
+      "path": "/api/v1/kb",
+      "responses": {
+        "201": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeBaseResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "id": 1001,
+                  "tenantId": 1,
+                  "ownerUserId": 1001,
+                  "name": "Demo knowledge base",
+                  "description": null,
+                  "status": "ACTIVE",
+                  "defaultVisibility": "PRIVATE"
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "409": {
+          "$ref": "#/components/responses/Conflict"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "listKnowledgeBaseAcl": {
+      "method": "GET",
+      "path": "/api/v1/kb/{knowledgeBaseId}/acl",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeBaseAclListResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": [
+                  {
+                    "id": 5001,
+                    "tenantId": 1,
+                    "knowledgeBaseId": 1001,
+                    "scopeType": "USER",
+                    "principalUserId": 1002,
+                    "principalDepartmentId": null,
+                    "createdBy": 1001
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "grantKnowledgeBaseAcl": {
+      "method": "POST",
+      "path": "/api/v1/kb/{knowledgeBaseId}/acl",
+      "responses": {
+        "201": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KnowledgeBaseAclResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "id": 5001,
+                  "tenantId": 1,
+                  "knowledgeBaseId": 1001,
+                  "scopeType": "USER",
+                  "principalUserId": 1002,
+                  "principalDepartmentId": null,
+                  "createdBy": 1001
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "409": {
+          "$ref": "#/components/responses/Conflict"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "uploadDocument": {
+      "method": "POST",
+      "path": "/api/v1/documents",
+      "responses": {
+        "202": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentUploadResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "task_id": 42,
+                  "document_id": 73,
+                  "request_id": "00000000-0000-4000-8000-000000000001"
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        },
+        "409": {
+          "$ref": "#/components/responses/Conflict"
+        },
+        "413": {
+          "$ref": "#/components/responses/PayloadTooLarge"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "getTask": {
+      "method": "GET",
+      "path": "/api/v1/tasks/{taskId}",
+      "responses": {
+        "200": {
+          "description": "Actual implemented success response; example uses synthetic values.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TaskResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "task_id": 42,
+                  "knowledge_base_id": 1001,
+                  "document_id": 73,
+                  "status": "PENDING",
+                  "progress": 0,
+                  "sequence": 0,
+                  "request_id": "00000000-0000-4000-8000-000000000001",
+                  "dispatch_state": "SENT"
+                }
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/BadRequest"
+        },
+        "401": {
+          "$ref": "#/components/responses/Unauthorized"
+        },
+        "403": {
+          "$ref": "#/components/responses/Forbidden"
+        },
+        "404": {
+          "$ref": "#/components/responses/NotFound"
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    },
+    "health": {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "responses": {
+        "200": {
+          "description": "Java application is serving requests.",
+          "headers": {
+            "X-Request-Id": {
+              "$ref": "#/components/headers/RequestId"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HealthResponse"
+              },
+              "example": {
+                "request_id": "vue-request-001",
+                "code": "OK",
+                "message": "Success",
+                "data": {
+                  "status": "UP",
+                  "service": "java-api",
+                  "version": "0.0.1-SNAPSHOT"
+                }
+              }
+            }
+          }
+        },
+        "500": {
+          "$ref": "#/components/responses/InternalError"
+        }
+      }
+    }
+  }
+}

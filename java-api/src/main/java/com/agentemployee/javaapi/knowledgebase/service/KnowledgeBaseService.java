@@ -56,11 +56,11 @@ public class KnowledgeBaseService {
             Long principalDepartmentId) {
         TenantMembership membership = authorizationService.requirePermission(principal, "kb:manage");
         if (principalUserId != null
-                && authorizationService.store().findActive(membership.tenantId(), principalUserId).isEmpty()) {
+                && !authorizationService.isActiveMember(membership.tenantId(), principalUserId)) {
             throw new ApiException(ErrorCode.BAD_REQUEST, "The ACL user is not an active tenant member.");
         }
         if (principalDepartmentId != null
-                && !authorizationService.store().hasActiveDepartment(membership.tenantId(), principalDepartmentId)) {
+                && !authorizationService.hasActiveDepartment(membership.tenantId(), principalDepartmentId)) {
             throw new ApiException(ErrorCode.BAD_REQUEST, "The ACL department is not an active tenant department.");
         }
         try {

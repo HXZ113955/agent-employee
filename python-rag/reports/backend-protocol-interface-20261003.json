@@ -1,0 +1,83 @@
+{
+  "date": "2026-10-03",
+  "timezone": "America/Los_Angeles",
+  "openapi_versions": {
+    "java-api": "1.2.1",
+    "python-rag": "1.2.1"
+  },
+  "openapi_valid": true,
+  "java_response_examples_validated": 20,
+  "java_document_examples_validated": 15,
+  "python_document_examples_validated": 12,
+  "python_sse_events_validated": 2,
+  "java_operations": {
+    "implemented": 14,
+    "planned": 6
+  },
+  "java_planned_operations": [
+    "POST /api/v1/tasks/{taskId}/retry",
+    "POST /api/v1/tasks/{taskId}/cancel",
+    "GET /api/v1/tasks/{taskId}/events",
+    "POST /api/v1/chat",
+    "GET /api/v1/chat/history",
+    "GET /api/v1/audit/logs"
+  ],
+  "fixed_gap_ids": [
+    "I03",
+    "I04",
+    "I05",
+    "I06",
+    "I08",
+    "I10",
+    "I11",
+    "I12"
+  ],
+  "remaining_gap_ids": [
+    "I01",
+    "I02",
+    "I07",
+    "I09"
+  ],
+  "local_document_links_checked": 123,
+  "interface_sync_complete": false,
+  "backend_acceptance_ready": false,
+  "frontend_ready": false,
+  "scope": "Schema and documentation validation for the 1.2.1 interface slice; runtime and infrastructure evidence are separate linked reports.",
+  "final_contract_tests": {
+    "tests": 57,
+    "passed": 57,
+    "skipped": 0,
+    "xfail": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "python_full_regression": {
+    "tests": 389,
+    "passed": 388,
+    "skipped": 1,
+    "xfail": 1,
+    "failures": 0,
+    "errors": 0
+  },
+  "java_regression": {
+    "tests": 34,
+    "passed": 34,
+    "skipped": 0,
+    "xfail": 0,
+    "failures": 0,
+    "errors": 0
+  },
+  "infrastructure_execution_verified": true,
+  "full_user_flow_implemented": false,
+  "final_source_sha256": {
+    "contracts/openapi/java-api.yaml": "e0e87a15062552f7a359a79d591b5687ac97f37e4659f0d531fc689dff50307f",
+    "contracts/openapi/python-rag.yaml": "303c05754735f0da9e4409f97997ea4a596be7a01b3fafda478304faa0622c54",
+    "python-rag/app/main.py": "16e2efef9d9531e2ccef0e3885ed2c66eb25b2ebd66ca427cc4ef9b16740482d",
+    "python-rag/app/models.py": "e3477f3361f60c9ff2dc47f43fc4ebeab461d4eae949de76c16066eed5c692d8",
+    "python-rag/app/objects.py": "4bd782481110ee8039a65baa9e99bac77213f8ec977b5a6ff23f2c081d6d5e00",
+    "python-rag/scripts/sync_contract.py": "930836edbb9760dade993a1eef8974287c60bdc8a03dce2825ea24734ad1854c",
+    "python-rag/scripts/check_acceptance_report.py": "e7b5ab083a56622f85b51c8243cd5a62e5a5299993e61b0b629b5bfe7ffe1ba6",
+    "python-rag/tests/test_contract.py": "d7a473544899245908601d3ac318cf346904956898234c0e5b781388c2d7389c",
+    ".github/workflows/python-rag.yml": "21657a79aa816b2a7fa9e7084afa51bcb6a7b9016dbaf67b19e486e7914b9440"
+  }
+}

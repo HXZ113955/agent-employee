@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-03",
+  "timezone": "America/Los_Angeles",
+  "status": "passed",
+  "java_openapi_version": "1.2.0",
+  "python_openapi_version": "1.2.0",
+  "java_operation_status": {
+    "implemented": 14,
+    "planned": 6
+  },
+  "java_openapi_response_examples": 21,
+  "java_document_json_examples": 14,
+  "python_document_json_examples": 12,
+  "python_sse_events": 2,
+  "local_document_links_checked": 76,
+  "scope": "Contract and documentation validation only; backend and frontend acceptance remain incomplete."
+}

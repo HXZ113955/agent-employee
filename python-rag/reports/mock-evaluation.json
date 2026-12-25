@@ -1,0 +1,38 @@
+{
+  "provider": "mock-char-hash-v1",
+  "scope": "synthetic lexical regression only",
+  "cases": 4,
+  "passed": 4,
+  "cross_tenant_leaks": 0,
+  "p50_retrieve_ms": 2.1310499996616272,
+  "p95_retrieve_ms": 2.6414499980091932,
+  "semantic_recall": null,
+  "generation_faithfulness": null,
+  "external_model_cost": 0,
+  "results": [
+    {
+      "tenant_id": 1,
+      "retrieved_docs": [
+        10
+      ],
+      "passed": true
+    },
+    {
+      "tenant_id": 9,
+      "retrieved_docs": [
+        11
+      ],
+      "passed": true
+    },
+    {
+      "tenant_id": 3,
+      "retrieved_docs": [],
+      "passed": true
+    },
+    {
+      "tenant_id": 1,
+      "retrieved_docs": [],
+      "passed": true
+    }
+  ]
+}

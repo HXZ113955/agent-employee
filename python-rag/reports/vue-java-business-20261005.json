@@ -1,0 +1,33 @@
+{
+  "provider": "mock",
+  "passed": 7,
+  "checks": [
+    "upload_idempotency_and_persisted_tenant_permission_isolation",
+    "mysql_transaction_rollback_and_concurrent_duplicate_callbacks",
+    "java_process_restart_recovers_dispatch_and_202_is_not_success",
+    "python_process_restart_recovers_encrypted_inbox_and_callback_outbox",
+    "java_process_restart_preserves_event_idempotency_and_terminal_state",
+    "real_vector_tenant_and_private_user_isolation",
+    "persisted_membership_revocation_blocks_old_tokens"
+  ],
+  "scope": "real processes, HTTP, MySQL, MinIO, Redis and Qdrant; seeded identity fixtures bypass login",
+  "production_acceptance": false,
+  "synthetic_resource_cleanup": true,
+  "response_contract": {
+    "version": "1.2.1",
+    "valid": true,
+    "checked_responses": 513,
+    "operations": [
+      "getTask",
+      "health",
+      "uploadDocument"
+    ],
+    "statuses": [
+      200,
+      202,
+      403,
+      404,
+      409
+    ]
+  }
+}

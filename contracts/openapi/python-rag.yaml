@@ -1,20 +1,28 @@
 openapi: 3.1.0
 info:
   title: Agent Employee Python RAG Internal API
-  version: 1.0.0
-  description: Private RAG API. It is callable only by Java/Worker with a service JWT.
+  version: 1.2.1
+  description: Private RAG API. It is callable only by Java/Worker with a service
+    JWT.
 servers:
-  - url: http://python-rag:8000
+- url: http://python-rag:8000
 security:
-  - serviceJwt: []
+- serviceJwt: []
 paths:
   /rag/documents:
     post:
       operationId: processDocument
-      description: Process one document version. tenant_id, user_id and authorized KB scope come only from verified JWT claims.
+      description: Process one document version. Authority comes only from verified
+        JWT claims. Accepted into the execution inbox; Java remains task authority.
+        Idempotency defaults to 24h (configurable TASK_TTL_SECONDS), fixed from first
+        acceptance and scoped by tenant/user. Changed logical content returns 409.
+        Renewed URL/token for identical content is allowed; retries return the original
+        ACK.
       parameters:
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/DiagnosticTenantId'
+      - $ref: '#/components/parameters/DiagnosticUserId'
       requestBody:
         required: true
         content:
@@ -23,16 +31,96 @@ paths:
               $ref: '#/components/schemas/DocumentRequest'
       responses:
         '202':
-          description: Accepted
+          description: Successful response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AckResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '400':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '413':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '504':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+      x-required-scope: rag:documents
+      security:
+      - serviceJwt: []
   /rag/retrieve:
     post:
       operationId: retrieve
       parameters:
-        - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/DiagnosticTenantId'
+      - $ref: '#/components/parameters/DiagnosticUserId'
       requestBody:
         required: true
         content:
@@ -41,16 +129,99 @@ paths:
               $ref: '#/components/schemas/RetrieveRequest'
       responses:
         '200':
-          description: Authorized candidates
+          description: Successful response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/RetrieveResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '400':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '413':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '504':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+      x-required-scope: rag:retrieve
+      description: 'Authorized Mock candidates, total elapsed_ms and provider. Citation
+        metadata only: no fragment text, quote, filtering summary or stage candidate
+        counts.'
+      security:
+      - serviceJwt: []
   /rag/chat:
     post:
       operationId: ragChat
       parameters:
-        - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/DiagnosticTenantId'
+      - $ref: '#/components/parameters/DiagnosticUserId'
       requestBody:
         required: true
         content:
@@ -59,7 +230,7 @@ paths:
               $ref: '#/components/schemas/ChatRequest'
       responses:
         '200':
-          description: Answer with citations
+          description: Successful response
           content:
             application/json:
               schema:
@@ -67,12 +238,108 @@ paths:
             text/event-stream:
               schema:
                 type: string
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '400':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '413':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '504':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+      x-required-scope: rag:chat
+      description: Default Mock shows citations without factual generation. Explicit
+        DeepSeek is limited to allowlisted synthetic dev/test tenants; retrieval remains
+        lexical Mock. No candidates means refusal without an external call or model
+        metadata. A completed model call returns the complete model metadata bundle
+        and validated quotes. Provider failures return sanitized JSON errors before
+        SSE, without Mock fallback. stream=true sends the fully validated answer then
+        done; no incremental tokens or replay.
+      x-sse-events:
+        answer:
+          $ref: '#/components/schemas/ChatAnswerEvent'
+        done:
+          $ref: '#/components/schemas/ChatDoneEvent'
+      x-sse-order:
+      - answer
+      - done
+      x-sse-replay: false
+      security:
+      - serviceJwt: []
   /rag/reindex:
     post:
       operationId: reindex
       parameters:
-        - $ref: '#/components/parameters/RequestId'
-        - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/IdempotencyKey'
+      - $ref: '#/components/parameters/DiagnosticTenantId'
+      - $ref: '#/components/parameters/DiagnosticUserId'
       requestBody:
         required: true
         content:
@@ -81,24 +348,200 @@ paths:
               $ref: '#/components/schemas/ReindexRequest'
       responses:
         '202':
-          description: Reindex accepted; progress is reported to Java callback
+          description: Successful response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AckResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '400':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '409':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '413':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '422':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '504':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+      x-required-scope: rag:reindex
+      description: UPSERT/REINDEX require a document ID/version and a 1-16384-character
+        signed object token. Only the configured embedding version is accepted. Stage
+        inactive chunks, verify, deactivate old, activate new; in-flight cross-storage
+        publication fencing is not solved. DELETE removes tenant+KB+optional document/version
+        vectors and verifies zero. This is not the full business deletion workflow.
+        Model/dimension migration is not implemented.
+      security:
+      - serviceJwt: []
+  /health:
+    get:
+      security: []
+      operationId: health
+      responses:
+        '200':
+          description: Process health, not infrastructure readiness
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '413':
+          description: Request body limit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+  /metrics:
+    get:
+      operationId: metrics
+      security:
+      - serviceJwt: []
+      x-required-scope: rag:metrics
+      parameters:
+      - $ref: '#/components/parameters/RequestId'
+      - $ref: '#/components/parameters/DiagnosticTenantId'
+      - $ref: '#/components/parameters/DiagnosticUserId'
+      responses:
+        '200':
+          description: Prometheus request latency/count metrics
+          content:
+            text/plain:
+              schema:
+                type: string
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '401':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '403':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '413':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
+        '503':
+          description: Sanitized failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          headers:
+            X-Request-Id:
+              $ref: '#/components/headers/RequestId'
 components:
   securitySchemes:
     serviceJwt:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: iss=java-api or worker, aud=python-rag, short-lived, with tenant_id, user_id, kb_ids, department_ids, visibility scope, request_id, jti and scope (rag:* or analysis:run).
+      description: Java-issued K-j2p HS256 service token, iss=java-api, aud=python-rag,
+        lifetime <=60 seconds, kid=current/previous, token_type=service, sub=request_id=X-Request-Id
+        (UUID), jti required. Redis prevents replay/revoked jti. Workers cannot self-issue
+        identity. tenant_id/user_id and nonempty authorized kb_ids come from signed
+        claims only.
   parameters:
     RequestId:
       name: X-Request-Id
       in: header
       required: true
-      schema:
+      schema: &id002
         type: string
         format: uuid
     IdempotencyKey:
@@ -109,123 +552,588 @@ components:
         type: string
         minLength: 16
         maxLength: 128
+    DiagnosticTenantId:
+      name: X-Tenant-Id
+      in: header
+      required: false
+      description: Diagnostic only; if supplied, must equal the verified JWT ID in
+        decimal.
+      schema: &id001
+        type: integer
+        format: int64
+        minimum: 1
+    DiagnosticUserId:
+      name: X-User-Id
+      in: header
+      required: false
+      description: Diagnostic only; if supplied, must equal the verified JWT ID in
+        decimal.
+      schema: *id001
   schemas:
     DocumentRequest:
-      type: object
-      required: [task_id, knowledge_base_id, document_id, document_version, object_access_token]
+      additionalProperties: false
       properties:
         task_id:
+          exclusiveMinimum: 0
+          title: Task Id
           type: integer
-          format: int64
         knowledge_base_id:
+          exclusiveMinimum: 0
+          title: Knowledge Base Id
           type: integer
-          format: int64
         document_id:
+          exclusiveMinimum: 0
+          title: Document Id
           type: integer
-          format: int64
         document_version:
-          type: integer
           minimum: 1
+          title: Document Version
+          type: integer
         object_access_token:
+          maxLength: 16384
+          minLength: 1
+          title: Object Access Token
           type: string
-          description: Java-issued short-lived token bound to tenant, KB, document, version and object hash. The object key is read from this token.
-    RetrieveRequest:
+          description: Java signed token_type=object_access, aud=object-storage, lifetime
+            <=600 seconds. Contains exact object key, presigned GET URL, SHA256, filename
+            and visibility; see ObjectAccessClaims.
+      required:
+      - task_id
+      - knowledge_base_id
+      - document_id
+      - document_version
+      - object_access_token
       type: object
-      required: [question]
+    RetrieveRequest:
+      additionalProperties: false
       properties:
         question:
-          type: string
-          minLength: 1
           maxLength: 20000
+          minLength: 1
+          title: Question
+          type: string
         top_k:
-          type: integer
-          minimum: 1
-          maximum: 50
           default: 10
-    ChatRequest:
-      allOf:
-        - $ref: '#/components/schemas/RetrieveRequest'
-        - type: object
-          properties:
-            stream:
-              type: boolean
-              default: false
-    ReindexRequest:
-      type: object
-      required: [knowledge_base_id, operation]
-      properties:
-        knowledge_base_id:
-          type: integer
-          format: int64
-        document_id:
-          type: integer
-          format: int64
-        document_version:
-          type: integer
+          maximum: 50
           minimum: 1
-        embedding_model_version:
+          title: Top K
+          type: integer
+      required:
+      - question
+      type: object
+    ChatRequest:
+      additionalProperties: false
+      properties:
+        question:
+          maxLength: 20000
+          minLength: 1
+          title: Question
           type: string
-          maxLength: 128
+        top_k:
+          default: 10
+          maximum: 50
+          minimum: 1
+          title: Top K
+          type: integer
+        stream:
+          default: false
+          title: Stream
+          type: boolean
+      required:
+      - question
+      type: object
+    ReindexRequest:
+      additionalProperties: false
+      properties:
+        task_id:
+          exclusiveMinimum: 0
+          title: Task Id
+          type: integer
+        knowledge_base_id:
+          exclusiveMinimum: 0
+          title: Knowledge Base Id
+          type: integer
         operation:
+          enum:
+          - UPSERT
+          - REINDEX
+          - DELETE
+          title: Operation
           type: string
-          enum: [UPSERT, REINDEX, DELETE]
+        document_id:
+          anyOf:
+          - exclusiveMinimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Document Id
+        document_version:
+          anyOf:
+          - minimum: 1
+            type: integer
+          - type: 'null'
+          default: null
+          title: Document Version
+        object_access_token:
+          anyOf:
+          - maxLength: 16384
+            minLength: 1
+            type: string
+          - type: 'null'
+          default: null
+          title: Object Access Token
+        embedding_model_version:
+          anyOf:
+          - maxLength: 128
+            type: string
+          - type: 'null'
+          default: null
+          title: Embedding Model Version
+      required:
+      - task_id
+      - knowledge_base_id
+      - operation
+      type: object
+      allOf:
+      - if:
+          properties:
+            operation:
+              enum:
+              - UPSERT
+              - REINDEX
+        then:
+          required:
+          - document_id
+          - document_version
+          - object_access_token
+          properties:
+            document_id:
+              type: integer
+              minimum: 1
+            document_version:
+              type: integer
+              minimum: 1
+            object_access_token:
+              type: string
+              minLength: 1
+              maxLength: 16384
     AckResponse:
       type: object
-      required: [request_id, task_id, accepted]
+      additionalProperties: false
+      required:
+      - request_id
+      - task_id
+      - accepted
       properties:
-        request_id:
-          type: string
-          format: uuid
-        task_id:
-          type: integer
-          format: int64
+        request_id: *id002
+        task_id: *id001
         accepted:
-          type: boolean
+          const: true
     RetrieveResponse:
       type: object
-      required: [request_id, candidates]
+      additionalProperties: false
+      required:
+      - request_id
+      - candidates
+      - elapsed_ms
+      - provider
       properties:
-        request_id:
-          type: string
-          format: uuid
+        request_id: *id002
         candidates:
           type: array
           items:
             $ref: '#/components/schemas/Citation'
+          maxItems: 50
+        elapsed_ms:
+          type: number
+          minimum: 0
+        provider:
+          const: mock
     ChatResponse:
       type: object
-      required: [request_id, answer, citations]
+      additionalProperties: false
+      required:
+      - request_id
+      - answer
+      - citations
+      - provider
+      - retrieval_provider
       properties:
-        request_id:
-          type: string
-          format: uuid
+        request_id: *id002
         answer:
           type: string
+          minLength: 1
         citations:
           type: array
           items:
             $ref: '#/components/schemas/Citation'
-        refusal_reason:
+          maxItems: 50
+        provider:
           type: string
+          enum:
+          - mock
+          - deepseek
+        retrieval_provider:
+          const: mock
+        refusal_reason:
+          const: NO_RELIABLE_EVIDENCE
+        llm_model:
+          type: string
+          minLength: 1
+        prompt_version:
+          type: string
+          minLength: 1
+        usage:
+          type: object
+          additionalProperties: false
+          required:
+          - prompt_tokens
+          - completion_tokens
+          - total_tokens
+          properties:
+            prompt_tokens:
+              type: integer
+              minimum: 0
+            completion_tokens:
+              type: integer
+              minimum: 0
+            total_tokens:
+              type: integer
+              minimum: 0
+            prompt_cache_hit_tokens:
+              type: integer
+              minimum: 0
+            prompt_cache_miss_tokens:
+              type: integer
+              minimum: 0
+            prompt_tokens_details:
+              type: object
+              additionalProperties: false
+              required: []
+              properties:
+                cached_tokens:
+                  type: integer
+                  minimum: 0
+        generation_elapsed_ms:
+          type: number
+          minimum: 0
+      allOf:
+      - if:
+          anyOf:
+          - required:
+            - llm_model
+          - required:
+            - prompt_version
+          - required:
+            - usage
+          - required:
+            - generation_elapsed_ms
+        then:
+          required:
+          - llm_model
+          - prompt_version
+          - usage
+          - generation_elapsed_ms
+          properties:
+            provider:
+              const: deepseek
+      - if:
+          properties:
+            provider:
+              const: deepseek
+        then:
+          properties:
+            answer:
+              maxLength: 8192
+            citations:
+              maxItems: 20
+              items:
+                allOf:
+                - $ref: '#/components/schemas/Citation'
+                - required:
+                  - quote
+      - if:
+          properties:
+            provider:
+              const: deepseek
+            citations:
+              minItems: 1
+        then:
+          required:
+          - llm_model
+          - prompt_version
+          - usage
+          - generation_elapsed_ms
+      - if:
+          required:
+          - refusal_reason
+        then:
+          properties:
+            citations:
+              maxItems: 0
+            answer:
+              const: 无法从知识库确认
+      - if:
+          properties:
+            citations:
+              maxItems: 0
+        then:
+          required:
+          - refusal_reason
     Citation:
       type: object
-      required: [tenant_id, knowledge_base_id, document_id, chunk_id]
+      additionalProperties: false
+      required:
+      - tenant_id
+      - knowledge_base_id
+      - document_id
+      - document_version
+      - chunk_id
+      - page
+      - source
+      - score
+      - embedding_model_version
       properties:
-        tenant_id:
-          type: integer
-          format: int64
-        knowledge_base_id:
-          type: integer
-          format: int64
-        document_id:
-          type: integer
-          format: int64
+        tenant_id: *id001
+        knowledge_base_id: *id001
+        document_id: *id001
         document_version:
           type: integer
+          minimum: 1
         chunk_id:
           type: string
+          minLength: 1
         page:
           type: integer
           minimum: 1
+        source:
+          type: string
+          minLength: 1
+          maxLength: 255
         score:
           type: number
+        embedding_model_version:
+          type: string
+          minLength: 1
+        quote:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    ObjectAccessClaims:
+      additionalProperties: true
+      properties:
+        tenant_id:
+          exclusiveMinimum: 0
+          title: Tenant Id
+          type: integer
+        kb_id:
+          exclusiveMinimum: 0
+          title: Kb Id
+          type: integer
+        doc_id:
+          exclusiveMinimum: 0
+          title: Doc Id
+          type: integer
+        document_version:
+          minimum: 1
+          title: Document Version
+          type: integer
+        object_key:
+          title: Object Key
+          type: string
+        download_url:
+          title: Download Url
+          type: string
+        content_sha256:
+          pattern: ^[0-9a-f]{64}$
+          title: Content Sha256
+          type: string
+        filename:
+          maxLength: 255
+          minLength: 1
+          not:
+            pattern: '[/\\\x00-\x1f\x7f-\x9f]'
+          title: Filename
+          type: string
+        visibility:
+          enum:
+          - TENANT
+          - DEPARTMENT
+          - USER
+          title: Visibility
+          type: string
+        department_id:
+          anyOf:
+          - exclusiveMinimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Department Id
+        user_id:
+          anyOf:
+          - exclusiveMinimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: User Id
+        iss:
+          const: java-api
+        aud:
+          const: object-storage
+        token_type:
+          const: object_access
+        sub:
+          type: string
+        iat:
+          type: integer
+        nbf:
+          type: integer
+        exp:
+          type: integer
+        jti:
+          type: string
+          minLength: 1
+      required:
+      - tenant_id
+      - kb_id
+      - doc_id
+      - document_version
+      - object_key
+      - download_url
+      - content_sha256
+      - filename
+      - visibility
+      - iss
+      - aud
+      - token_type
+      - sub
+      - iat
+      - nbf
+      - exp
+      - jti
+      type: object
+      allOf:
+      - if:
+          properties:
+            visibility:
+              const: USER
+        then:
+          required:
+          - user_id
+          properties:
+            user_id:
+              type: integer
+              minimum: 1
+      - if:
+          properties:
+            visibility:
+              const: DEPARTMENT
+        then:
+          required:
+          - department_id
+          properties:
+            department_id:
+              type: integer
+              minimum: 1
+      description: Signed with K-j2p and a current/previous j2p kid. sub=object_key=tenant/kb/doc/version.
+        URLs match the configured MinIO origin and bucket/object path; no redirects.
+        USER/DEPARTMENT require a non-null owner. The signed owner need not equal
+        the caller; retrieval enforces the caller ACL. filename is 1-255 Unicode characters
+        without path separators or C0/C1 controls.
+    ErrorResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - code
+      - message
+      - data
+      properties:
+        request_id:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+        data:
+          type: 'null'
+    HealthResponse:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      - provider
+      - retrieval_provider
+      - llm_provider
+      properties:
+        status:
+          const: UP
+        provider:
+          const: mock
+        retrieval_provider:
+          const: mock
+        llm_provider:
+          type: string
+          enum:
+          - mock
+          - deepseek
+    ChatAnswerEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event
+      - data
+      properties:
+        event:
+          const: answer
+        data:
+          $ref: '#/components/schemas/ChatResponse'
+    ChatDoneEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - event
+      - data
+      properties:
+        event:
+          const: done
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - complete
+          properties:
+            complete:
+              const: true
+  headers:
+    RequestId:
+      description: Effective UUID for this HTTP attempt. Invalid/missing input is
+        replaced. An idempotent ACK body can retain the first request ID.
+      schema: *id002
+x-runtime-limits:
+  request_bytes: 131072
+  file_bytes: 20971520
+  file_pages: 200
+  parser_timeout_seconds: 30
+  idempotency_seconds: 86400
+  idempotency_description: Configurable TASK_TTL_SECONDS default; fixed from first
+    acceptance.
+  inbox_outbox_ttl_seconds: 86400
+  inbox_outbox_ttl_description: Same configurable default; renewed from each successful
+    save.
+  task_ttl_setting: TASK_TTL_SECONDS
+  task_ttl_minimum_seconds: 600
+  callback_timeout_seconds: 10
+  callback_retry_seconds: 5
+  callback_method: POST /internal/rag/task-events
+  callback_events: persist encrypted; retry same event_id/sequence, fresh JWT
+  llm_default_provider: mock
+  deepseek_scope: explicit synthetic dev/test tenant allowlist only
+  deepseek_default_timeout_seconds: 45
+  deepseek_default_max_tokens: 1024
+  deepseek_default_response_bytes: 131072
+  deepseek_max_input_characters: 65536
+  deepseek_max_evidence_count: 50
+  deepseek_max_answer_characters: 8192
+  deepseek_max_quote_characters: 4096
+  deepseek_max_selected_evidence: 20

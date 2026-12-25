@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="4.990" timestamp="2026-10-02T01:58:08.049702-07:00" hostname="LAPTOP-5OCB55LL"><testcase classname="tests.test_live_infrastructure" name="test_real_redis_qdrant_minio_roundtrip" time="4.902" /></testsuite></testsuites>

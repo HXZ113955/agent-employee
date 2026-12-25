@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -65,7 +66,7 @@ public class KnowledgeBaseController {
     @GetMapping("/{knowledgeBaseId}/acl")
     public ApiResponse<List<KnowledgeBaseAclEntry>> listAcl(
             @AuthenticationPrincipal JwtPrincipal principal,
-            @PathVariable long knowledgeBaseId,
+            @Positive @PathVariable long knowledgeBaseId,
             HttpServletRequest request) {
         return ApiResponse.success(requestId(request), knowledgeBaseService.listAcl(principal, knowledgeBaseId));
     }
@@ -74,7 +75,7 @@ public class KnowledgeBaseController {
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<KnowledgeBaseAclEntry> grantAcl(
             @AuthenticationPrincipal JwtPrincipal principal,
-            @PathVariable long knowledgeBaseId,
+            @Positive @PathVariable long knowledgeBaseId,
             @Valid @RequestBody GrantAclRequest body,
             HttpServletRequest request) {
         KnowledgeBaseAclEntry entry = knowledgeBaseService.grant(
@@ -98,7 +99,7 @@ public class KnowledgeBaseController {
 
     public record GrantAclRequest(
             @NotNull @JsonProperty("scope_type") KnowledgeBaseAclEntry.ScopeType scopeType,
-            @JsonProperty("principal_user_id") Long principalUserId,
-            @JsonProperty("principal_department_id") Long principalDepartmentId) {
+            @Positive @JsonProperty("principal_user_id") Long principalUserId,
+            @Positive @JsonProperty("principal_department_id") Long principalDepartmentId) {
     }
 }

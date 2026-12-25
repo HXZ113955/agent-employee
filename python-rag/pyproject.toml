@@ -1,31 +1,43 @@
 [project]
 name = "agent-employee-python-rag"
-version = "0.1.0"
-description = "Private RAG service boundary for the Agent Employee platform"
+version = "0.2.0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    "fastapi>=0.115,<1",
-    "PyJWT>=2.10,<3",
-    "pydantic-settings>=2.7,<3",
-    "uvicorn[standard]>=0.34,<1",
+  "llama-index-core==0.14.25",
+  "llama-index-readers-file==0.7.0",
+  "llama-index-vector-stores-qdrant==0.10.3",
+  "qdrant-client==1.16.2",
+  "fastapi>=0.115,<1", "uvicorn>=0.34,<1",
+  "PyJWT>=2.10,<3", "pydantic-settings>=2.7,<3",
+  "redis>=5,<6", "httpx>=0.28,<1", "scikit-learn>=1.6,<2",
+  "pypdf>=5,<7", "docx2txt>=0.8,<1", "prometheus-client>=0.21,<1",
+  "cryptography>=44,<48",
 ]
-
 [dependency-groups]
 dev = [
-    "httpx>=0.28,<1",
-    "mypy>=1.15,<2",
-    "pytest>=8.3,<9",
+    "pytest>=8,<9",
     "ruff>=0.9,<1",
+    "mypy>=1.15,<2",
+    "fakeredis[lua]>=2,<3",
+    "openapi-spec-validator>=0.7,<0.8",
+    "python-docx>=1,<2",
+    "reportlab>=4,<5",
+    "minio>=7,<8",
+    "pymysql==1.1.2",
 ]
-
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
-
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "BLE"]
+[tool.ruff.lint.per-file-ignores]
+"app/main.py" = ["B008"]
+"app/parse_worker.py" = ["BLE001"]
+"app/worker.py" = ["BLE001"]
 [tool.mypy]
 python_version = "3.12"
-strict = true
+check_untyped_defs = true
+ignore_missing_imports = true

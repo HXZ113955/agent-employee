@@ -1,0 +1,12 @@
+<testsuites id="" name="" tests="4" failures="0" skipped="0" errors="0" time="13.621450999999999">
+<testsuite name="workspace.spec.ts" timestamp="2026-10-05T13:14:16.159Z" hostname="" tests="4" failures="0" skipped="0" time="2.826" errors="0">
+<testcase name="real public API returns conform for success, nulls, empty states and errors" classname="workspace.spec.ts" time="1.035">
+</testcase>
+<testcase name="browser uses real Java login, knowledge and ACL with safe content rendering" classname="workspace.spec.ts" time="0.948">
+</testcase>
+<testcase name="browser displays actual login errors and refresh discards session" classname="workspace.spec.ts" time="0.579">
+</testcase>
+<testcase name="mobile login fits without horizontal overflow" classname="workspace.spec.ts" time="0.264">
+</testcase>
+</testsuite>
+</testsuites>

@@ -17,3 +17,15 @@
 .env
 .env.*
 !.env.example
+
+# Retired implementations and local recovery copies; never build or publish.
+.local-backups/
+
+# Local validation databases and scratch output; never publish.
+.tmp-*/
+
+# Vue build and browser test artifacts; sanitized acceptance summaries stay versioned.
+**/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

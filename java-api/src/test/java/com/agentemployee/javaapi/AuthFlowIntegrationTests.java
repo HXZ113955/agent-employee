@@ -20,9 +20,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+@org.springframework.test.context.ActiveProfiles("test")
 @SpringBootTest(properties = {
         "auth.sms.fixed-code=123456",
-        "jwt.secret=integration-test-secret-value-at-least-32-bytes"
+        "jwt.user.secret=integration-test-secret-value-at-least-32-bytes"
 })
 @AutoConfigureMockMvc
 class AuthFlowIntegrationTests {

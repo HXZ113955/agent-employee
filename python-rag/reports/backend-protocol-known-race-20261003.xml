@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="6.129" timestamp="2026-10-03T06:29:23.389282-07:00" hostname="LAPTOP-5OCB55LL"><testcase classname="tests.test_index_completeness" name="test_stale_inflight_activation_cannot_republish_an_older_version" time="4.620"><failure message="assert {1, 2} == {2}&#10;  &#10;  Extra items in the left set:&#10;  1&#10;  Use -v to get more diff">context = ServiceContext(tenant_id=1, user_id=2, request_id='index-completeness-audit', kb_ids=[3], department_ids=[], scope=['rag:documents', 'rag:retrieve'])
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002D4F10768A0&gt;
+
+    @pytest.mark.xfail(
+        strict=True,
+        raises=AssertionError,
+        reason=(
+            "An in-flight Qdrant activation outlives its Redis lease; cross-storage "
+            "publication fencing or a Java current-version retrieval guard is required."
+        ),
+    )
+    def test_stale_inflight_activation_cannot_republish_an_older_version(context, monkeypatch):
+        engine = Engine(Settings())
+        successor = Engine(Settings(), client=engine.client)
+        old_content = b"Travel reimbursement policy old version."
+        new_content = b"Travel reimbursement policy new version."
+        old_grant = grant(old_content)
+        new_grant = grant(new_content).model_copy(
+            update={"document_version": 2, "object_key": "1/3/4/2"}
+        )
+        original_set_payload = engine.client.set_payload
+        successor_published = False
+        old_lease_valid = True
+    
+        def publish_successor_before_stale_write_completes(*args, **kwargs):
+            nonlocal successor_published, old_lease_valid
+            if not successor_published and args[1] == {"active": True}:
+                # The old owner's last lease check has succeeded, but its activation
+                # write has not reached Qdrant. A new owner completes version 2 first.
+                successor_published = True
+                old_lease_valid = False
+                successor.ingest(context, new_grant, new_content)
+            return original_set_payload(*args, **kwargs)
+    
+        def check_old_lease():
+            if not old_lease_valid:
+                raise BoundaryError("STATE_CONFLICT", "execution lease lost", 409)
+    
+        monkeypatch.setattr(
+            engine.client, "set_payload", publish_successor_before_stale_write_completes
+        )
+        try:
+            try:
+                engine.ingest(context, old_grant, old_content, check_lease=check_old_lease)
+            except BoundaryError as exc:
+                assert exc.code == "STATE_CONFLICT"
+            points, _ = engine.client.scroll(engine.settings.qdrant_collection)
+            active_versions = {
+                point.payload["document_version"] for point in points if point.payload["active"]
+            }
+            assert successor_published
+&gt;           assert active_versions == {2}
+E           assert {1, 2} == {2}
+E             
+E             Extra items in the left set:
+E             1
+E             Use -v to get more diff
+
+tests\test_index_completeness.py:217: AssertionError</failure></testcase></testsuite></testsuites>

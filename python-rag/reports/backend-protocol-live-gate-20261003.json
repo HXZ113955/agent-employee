@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "scope": "report_consistency_only",
+  "require_real_rag": false,
+  "passed": true,
+  "issues": [],
+  "reports": [
+    {
+      "kind": "junit",
+      "counts": {
+        "tests": 3,
+        "passed": 3,
+        "skipped": 0,
+        "xfail": 0,
+        "failures": 0,
+        "errors": 0
+      },
+      "issues": [],
+      "report_index": 1
+    }
+  ]
+}

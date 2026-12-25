@@ -1,0 +1,86 @@
+{
+  "date_local": "2026-10-05",
+  "timezone": "America/Los_Angeles",
+  "collected_at_utc": "2026-10-05T13:18:35.176375+00:00",
+  "contract_version": "1.2.1",
+  "frontend_version": "0.1.0",
+  "junit": {
+    "java_regression": {
+      "report": "python-rag/reports/vue-java-regression-20261005.xml",
+      "tests": 34,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "python_contract_and_live": {
+      "report": "python-rag/reports/vue-backend-contract-live-20261005.xml",
+      "tests": 60,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "vue_unit": {
+      "report": "frontend/reports/vue-unit-20261005.xml",
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "java_http_and_browser": {
+      "report": "frontend/reports/20261005-final/vue-e2e.xml",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "business": {
+    "groups_passed": 7,
+    "response_checks": 513,
+    "report": "python-rag/reports/vue-java-business-20261005.json"
+  },
+  "public_http": {
+    "responses": 17,
+    "operations": [
+      "createKnowledgeBase",
+      "currentTenant",
+      "getTask",
+      "grantKnowledgeBaseAcl",
+      "health",
+      "listKnowledgeBaseAcl",
+      "listKnowledgeBases",
+      "login",
+      "logout",
+      "refreshToken",
+      "sendSmsCode",
+      "smsLogin",
+      "uploadDocument"
+    ],
+    "all_observed_responses_valid": true,
+    "report": "frontend/reports/20261005-final/java-return-consistency.json"
+  },
+  "contracts_types_build": "passed_locally",
+  "python_ruff_mypy_contract_sync": "passed_locally",
+  "remote_ci_executed": false,
+  "full_system_acceptance": false,
+  "browser_upload_and_chat_acceptance": false,
+  "real_semantic_rag_acceptance": false,
+  "source_sha256": {
+    "contracts/openapi/java-api.yaml": "e0e87a15062552f7a359a79d591b5687ac97f37e4659f0d531fc689dff50307f",
+    "contracts/openapi/python-rag.yaml": "303c05754735f0da9e4409f97997ea4a596be7a01b3fafda478304faa0622c54",
+    "frontend/src/App.vue": "6e0535bf5fe1827a34e1eab04b1ae18338d6cebf6636ea668dc0e51a8350057c",
+    "frontend/src/api/client.ts": "8672bf9f390cf34a6cf2e72c6365554f9aadc859aaf8ae5982b44b33567e8ee3",
+    "frontend/src/api/contract.json": "e2891b25a1b4180d1eb29d8bffc4bc5275764715e1454733ad8a89c5bb001af5",
+    "frontend/src/api/generated.ts": "a752bb3058894239711ea5dd988d712a5b77aefc9a617b03dceb65311ae06302",
+    "docs/README.md": "0773b055f029fd4074626cb661287fbbb93339bfa9dde1828bad70ca03d49722",
+    "docs/最新验收记录.md": "865cc9991cf691c63e663049ac42cfd7cddf41272b48afd52a30781230663399",
+    "docs/接口同步确认清单.md": "b2ddc2ada0e0533593d3d7396bde24f326eade269a8a2020351a88ad17430a79",
+    "python-rag/scripts/accept_java_business.py": "d8c73dfca68f3bbb5cfaf2ef7a4e5d8d405bf0b6b5445c99c5e64ff3e400f4e2"
+  },
+  "documentation": {
+    "passed": true,
+    "markdown_files": 48,
+    "links_checked": 348,
+    "issues": []
+  }
+}

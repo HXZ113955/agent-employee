@@ -7,6 +7,8 @@ import com.agentemployee.javaapi.tenant.model.Tenant;
 import com.agentemployee.javaapi.tenant.model.TenantMembership;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
+
 /** Resolves and rechecks tenant membership at every tenant-owned API boundary. */
 @Service
 public class TenantAuthorizationService {
@@ -40,7 +42,24 @@ public class TenantAuthorizationService {
                 .orElseThrow(() -> new ApiException(ErrorCode.NOT_FOUND, "The tenant was not found."));
     }
 
-    public TenantMembershipStore store() {
-        return membershipStore;
+    /** Resolves the membership bound at login or refresh; other modules must not touch the store directly. */
+    public TenantMembership resolveForUser(long userId, Long requestedTenantId) {
+        try {
+            return membershipStore.resolveForUser(userId, requestedTenantId);
+        } catch (IllegalArgumentException exception) {
+            throw new ApiException(ErrorCode.FORBIDDEN, exception.getMessage());
+        }
+    }
+
+    public Set<String> permissions(long tenantId, long userId) {
+        return membershipStore.permissions(tenantId, userId);
+    }
+
+    public boolean isActiveMember(long tenantId, long userId) {
+        return membershipStore.findActive(tenantId, userId).isPresent();
+    }
+
+    public boolean hasActiveDepartment(long tenantId, long departmentId) {
+        return membershipStore.hasActiveDepartment(tenantId, departmentId);
     }
 }

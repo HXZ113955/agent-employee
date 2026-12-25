@@ -7,7 +7,7 @@ import com.agentemployee.javaapi.auth.model.JwtPrincipal;
 import com.agentemployee.javaapi.common.exception.ApiException;
 import com.agentemployee.javaapi.common.exception.ErrorCode;
 import com.agentemployee.javaapi.tenant.model.TenantMembership;
-import com.agentemployee.javaapi.tenant.service.TenantMembershipStore;
+import com.agentemployee.javaapi.tenant.service.TenantAuthorizationService;
 import org.springframework.stereotype.Service;
 
 /** Login, SMS login, refresh rotation and logout orchestration. */
@@ -19,7 +19,7 @@ public class AuthenticationService {
     private final JwtUtil jwtUtil;
     private final RefreshTokenStore refreshTokenStore;
     private final JwtProperties jwtProperties;
-    private final TenantMembershipStore tenantMembershipStore;
+    private final TenantAuthorizationService tenantAuthorizationService;
 
     public AuthenticationService(
             UserAccountStore userAccountStore,
@@ -27,13 +27,13 @@ public class AuthenticationService {
             JwtUtil jwtUtil,
             RefreshTokenStore refreshTokenStore,
             JwtProperties jwtProperties,
-            TenantMembershipStore tenantMembershipStore) {
+            TenantAuthorizationService tenantAuthorizationService) {
         this.userAccountStore = userAccountStore;
         this.smsCodeService = smsCodeService;
         this.jwtUtil = jwtUtil;
         this.refreshTokenStore = refreshTokenStore;
         this.jwtProperties = jwtProperties;
-        this.tenantMembershipStore = tenantMembershipStore;
+        this.tenantAuthorizationService = tenantAuthorizationService;
     }
 
     public AuthTokenResponse loginWithPassword(String identifier, String password) {
@@ -93,7 +93,7 @@ public class AuthenticationService {
             AuthUser user, RefreshTokenStore.IssuedToken refreshToken, Long tenantId) {
         AuthUser tokenUser = new AuthUser(
                 user.id(), user.phone(), user.email(), user.passwordHash(), user.status(),
-                tenantMembershipStore.permissions(tenantId, user.id()));
+                tenantAuthorizationService.permissions(tenantId, user.id()));
         return new AuthTokenResponse(
                 jwtUtil.generateAccessToken(tokenUser, tenantId),
                 refreshToken.value(),
@@ -103,11 +103,7 @@ public class AuthenticationService {
     }
 
     private TenantMembership resolveTenant(AuthUser user, Long requestedTenantId) {
-        try {
-            return tenantMembershipStore.resolveForUser(user.id(), requestedTenantId);
-        } catch (IllegalArgumentException exception) {
-            throw new ApiException(ErrorCode.FORBIDDEN, exception.getMessage());
-        }
+        return tenantAuthorizationService.resolveForUser(user.id(), requestedTenantId);
     }
 
     private ApiException authenticationFailed() {

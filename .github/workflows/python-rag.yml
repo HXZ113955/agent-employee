@@ -1,0 +1,67 @@
+name: Python open-source RAG foundation
+on: [push, pull_request]
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.8.22'
+          python-version: '3.12'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+      - name: Locked dependencies and static checks
+        working-directory: python-rag
+        run: |
+          uv sync --frozen
+          uv run ruff check app tests scripts
+          uv run ruff format --check app tests scripts
+          uv run mypy app
+          uv run python -m scripts.sync_contract --check
+      - name: Offline security, contracts, readers and recovery
+        working-directory: python-rag
+        run: uv run pytest -q --junitxml=reports/offline.xml
+      - name: Report Mock accuracy and enforce safety and citation structure
+        working-directory: python-rag
+        run: uv run python -m scripts.evaluate_accuracy
+      - name: Java and Python bidirectional identity
+        run: |
+          chmod +x java-api/mvnw
+          cd java-api
+          ./mvnw test -q
+          cd ../python-rag
+          uv run python -m scripts.verify_java_interop
+          cd ../java-api
+          ./mvnw test -q -Dtest=JwtInteropTests -Dpython.callback.fixture=target/interop-p2j.txt
+      - name: Start isolated integration infrastructure
+        run: docker compose -p agentemployee-pytest -f python-rag/tests/compose.yml up --build -d
+      - name: All live infrastructure slices with no skipped or expected-failing tests
+        working-directory: python-rag
+        env:
+          RUN_LIVE_INFRA: '1'
+        run: |
+          uv run python -m scripts.wait_infra
+          uv run pytest tests/test_live_infrastructure.py tests/test_live_fencing.py tests/test_live_index_completeness.py -q -o xfail_strict=true --junitxml=reports/live.xml
+          uv run python -m scripts.check_acceptance_report --junit reports/live.xml --require-no-skips --require-no-xfail
+      - name: Persistent Java task and real business HTTP acceptance
+        run: |
+          docker compose -p agentemployee-java-acceptance -f java-api/tests/compose.yml up -d --wait
+          cd java-api
+          ./mvnw package -q -DskipTests
+          cd ../python-rag
+          uv run python -m scripts.accept_java_business
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-rag-validation
+          path: |
+            python-rag/reports/*.xml
+            python-rag/reports/*.json
+      - name: Stop isolated infrastructure
+        if: always()
+        run: |
+          docker compose -p agentemployee-pytest -f python-rag/tests/compose.yml down
+          docker compose -p agentemployee-java-acceptance -f java-api/tests/compose.yml down
